@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/johnfoland/relay/compare/v0.13.0...v0.14.0) (2026-12-18)
+
+
+### Features
+
+* **band:** offer /clear after a release ([#36](https://github.com/johnfoland/relay/issues/36)) ([979af57](https://github.com/johnfoland/relay/commit/979af5758aa23a4909c38745568fbc5f8dce9869))
+
 ## [0.13.0](https://github.com/johnfoland/relay/compare/v0.12.0...v0.13.0) (2026-12-18)
 
 
