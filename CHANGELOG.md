@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/johnfoland/relay/compare/v0.12.0...v0.13.0) (2026-12-18)
+
+
+### Features
+
+* **release:** ask for the merge go-ahead with the structured question tool ([#34](https://github.com/johnfoland/relay/issues/34)) ([e47a7b1](https://github.com/johnfoland/relay/commit/e47a7b1250e2b2733c48995ee2285cd099bb543a))
+
 ## [0.12.0](https://github.com/johnfoland/relay/compare/v0.11.0...v0.12.0) (2026-12-18)
 
 
