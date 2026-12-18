@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/johnfoland/relay/compare/v0.11.0...v0.12.0) (2026-12-18)
+
+
+### Features
+
+* **band:** offer relay:release when something is releasable ([#32](https://github.com/johnfoland/relay/issues/32)) ([c9bb46d](https://github.com/johnfoland/relay/commit/c9bb46db3481f10baa49022e21f246384bb95904))
+
 ## [0.11.0](https://github.com/johnfoland/relay/compare/v0.10.0...v0.11.0) (2026-12-18)
 
 
