@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.0](https://github.com/johnfoland/relay/compare/v0.10.0...v0.11.0) (2026-12-18)
+
+
+### Features
+
+* **band:** right-aligned /clear and /exit button group ([#30](https://github.com/johnfoland/relay/issues/30)) ([95557be](https://github.com/johnfoland/relay/commit/95557bebc0395d80773efebfc452053b20498092))
+
 ## [0.10.0](https://github.com/johnfoland/relay/compare/v0.9.0...v0.10.0) (2026-12-18)
 
 
