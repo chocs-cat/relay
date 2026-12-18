@@ -208,9 +208,11 @@ maintainer the repo needs its release-please token (see *Releases*).
 ### B.2 Merge it
 
 Merging the release pull request tags the release and publishes it, so it is
-the maintainer's call. Show them the version, the bump's reason, and the
-changelog section, and merge only on their go-ahead, unless they already gave
-it for this release. Merge with the method release-please expects (normally
+the maintainer's call. Show them the version, the bump's reason, the
+changelog section, and what the merge publishes, then ask with the harness's
+structured question tool, leading with merging and publishing (for example
+"Merge #<NN> and publish <version>") and offering to hold off. Merge only on
+their go-ahead, unless they already gave it for this release. Merge with the method release-please expects (normally
 squash): `gh pr merge <NN> --squash`.
 
 ### B.3 Verify
