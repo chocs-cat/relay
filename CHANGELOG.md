@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/johnfoland/relay/compare/v0.9.0...v0.10.0) (2026-12-18)
+
+
+### Features
+
+* **release:** reinstall the released tool locally ([#28](https://github.com/johnfoland/relay/issues/28)) ([fefa849](https://github.com/johnfoland/relay/commit/fefa84948d712d76808d7c1de4a2eed935dfcea3))
+
 ## [0.9.0](https://github.com/johnfoland/relay/compare/v0.8.0...v0.9.0) (2026-11-03)
 
 
