@@ -424,6 +424,103 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await ui.find({ type: 'Button', key: 'relay-release' })).toBeUndefined()
   })
 
+  // relay:release merging release-please's pull request.
+  const release = async ($: Engine, reason?: 'answer' | 'aborted' | 'error') => {
+    await $.turn.start({ text: '/relay:release', turnId: 't1' })
+    await $.turn.complete(complete(reason))
+  }
+
+  test(`${surface}: a turn that releases what was releasable offers /clear`, async ($, on) => {
+    let prs = [110]
+    const clock = mock.clock(on)
+    session(on, { files: pleaseFiles(), prs: () => prs })
+
+    await $.session.start({ cwd: ROOT, surface, isInteractive: true })
+    await clock.settle()
+    const ui = await mount($)
+    prs = []
+    await release($)
+    await clock.settle()
+    expect(await ui.find({ type: 'Button', key: 'relay-clear' })).toBeDefined()
+    expect(await ui.find({ type: 'Button', key: 'relay-release' })).toBeUndefined()
+
+    await $.session.end({ reason: 'clear', sessionId: 's1', resume: { id: 's1' } })
+    await clock.settle()
+    expect(await ui.find({ type: 'Button', key: 'relay-clear' })).toBeUndefined()
+    expect(await ui.find({ type: 'Button', key: 'relay-go' })).toBeDefined()
+  })
+
+  test(`${surface}: no /clear when the release pull request is still open`, async ($, on) => {
+    const clock = mock.clock(on)
+    session(on, { files: pleaseFiles(), prs: () => [110] })
+
+    await $.session.start({ cwd: ROOT, surface, isInteractive: true })
+    await clock.settle()
+    const ui = await mount($)
+    await release($)
+    await clock.settle()
+    expect(await ui.find({ type: 'Button', key: 'relay-clear' })).toBeUndefined()
+  })
+
+  test(`${surface}: no /clear after a release turn that did not answer`, async ($, on) => {
+    let prs = [110]
+    const clock = mock.clock(on)
+    session(on, { files: pleaseFiles(), prs: () => prs })
+
+    await $.session.start({ cwd: ROOT, surface, isInteractive: true })
+    await clock.settle()
+    const ui = await mount($)
+    prs = []
+    await release($, 'aborted')
+    await clock.settle()
+    expect(await ui.find({ type: 'Button', key: 'relay-clear' })).toBeUndefined()
+  })
+
+  test(`${surface}: no /clear when gh fails after the release`, async ($, on) => {
+    let prs: number[] | undefined = [110]
+    const clock = mock.clock(on)
+    session(on, { files: pleaseFiles(), prs: () => prs })
+
+    await $.session.start({ cwd: ROOT, surface, isInteractive: true })
+    await clock.settle()
+    const ui = await mount($)
+    prs = undefined
+    await release($)
+    await clock.advance(200_000)
+    expect(await ui.find({ type: 'Button', key: 'relay-clear' })).toBeUndefined()
+  })
+
+  test(`${surface}: no /clear when nothing was releasable to begin with`, async ($, on) => {
+    const files = pleaseFiles()
+    const clock = mock.clock(on)
+    session(on, { files, prs: () => [] })
+
+    const ui = await mount($)
+    await finishQuick($, files)
+    await clock.advance(200_000)
+    expect(await ui.find({ type: 'Button', key: 'relay-clear' })).toBeUndefined()
+  })
+
+  test(`${surface}: hand-cut, a turn that empties Unreleased offers /clear`, async ($, on) => {
+    const changelog = (entries: string) =>
+      `# Changelog\n\n## [Unreleased]\n\n${entries}\n## [0.13.0] - 2026-12-01\n\n- Earlier.\n`
+    const files: Record<string, string> = {
+      ...relayFiles(),
+      [`${ROOT}/AGENTS.md`]: HAND_CUT_AGENTS,
+      [`${ROOT}/CHANGELOG.md`]: changelog('- Fixed the footer.\n'),
+    }
+    const clock = mock.clock(on)
+    session(on, { files })
+
+    await $.session.start({ cwd: ROOT, surface, isInteractive: true })
+    await clock.settle()
+    const ui = await mount($)
+    files[`${ROOT}/CHANGELOG.md`] = changelog('')
+    await release($)
+    await clock.settle()
+    expect(await ui.find({ type: 'Button', key: 'relay-clear' })).toBeDefined()
+  })
+
   for (const [entries, isOffered] of [
     ['- Fixed the footer.\n', true],
     ['', false],

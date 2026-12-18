@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Handoff, HasTurn, NextAtStart, Releasable } from '../types'
+import type { Handoff, HasTurn, NextAtStart, Releasable, Released, WasReleasable } from '../types'
 
 // The heading relay:setup writes into AGENTS.md; every relay skill looks for it.
 const RELAY_SECTION = /^## Relay workflow[ \t]*$/m
@@ -21,6 +21,13 @@ const handoff = atom({ plugin: 'relay-band', key: 'handoff' } as const, null as 
 // open release-please pull request, or entries under a hand-cut changelog's
 // Unreleased heading. Checked at a load, after each turn and after a /clear.
 const releasable = atom({ plugin: 'relay-band', key: 'releasable' } as const, false as Releasable)
+
+// Whether this conversation has seen something releasable, and whether a turn
+// that answered has since left nothing to release: a release is done. The
+// release skills leave the Next block alone (DEC-4), so this, not a handoff,
+// is what offers /clear after one.
+const wasReleasable = atom({ plugin: 'relay-band', key: 'wasReleasable' } as const, false as WasReleasable)
+const released = atom({ plugin: 'relay-band', key: 'released' } as const, false as Released)
 
 // Chip colors: the step in the theme's accent, /clear and /exit black on white.
 const GO = { color: 'inverseText', backgroundColor: 'claude' }
@@ -62,13 +69,13 @@ const findRepo = async ($: EngineInterface): Promise<Repo | undefined> => {
   return { root, statusPath: path.startsWith('/') ? path : `${root}/${path}`, releases }
 }
 
-// Whether the repo has something to release; false whenever it cannot tell.
-const isReleasable = async ($: EngineInterface, repo: Repo) => {
+// Whether the repo has something to release; undefined whenever it cannot tell.
+const isReleasable = async ($: EngineInterface, repo: Repo): Promise<boolean | undefined> => {
   try {
     if (repo.releases === 'release-please') {
       const { exitCode, stdout } = await $.process.run(PENDING_RELEASE, { cwd: repo.root, timeoutMs: 15_000 })
-      const found: unknown = exitCode === 0 ? JSON.parse(stdout) : []
-      return Array.isArray(found) && found.length > 0
+      const found: unknown = exitCode === 0 ? JSON.parse(stdout) : undefined
+      return Array.isArray(found) ? found.length > 0 : undefined
     }
     if (repo.releases === 'hand-cut') {
       const changelog = await $.fs.read(`${repo.root}/CHANGELOG.md`)
@@ -77,6 +84,7 @@ const isReleasable = async ($: EngineInterface, repo: Repo) => {
     }
   } catch {
     // No gh, no network, no changelog: offer nothing.
+    return undefined
   }
   return false
 }
@@ -157,23 +165,30 @@ const cancelRechecks = (band: Band) => {
   band.rechecks = []
 }
 
-const checkRelease = async ($: EngineInterface, found: Repo) => {
+// After a turn that answered, a definite "nothing to release" in a
+// conversation that saw something releasable marks the release done.
+const checkRelease = async ($: EngineInterface, found: Repo, afterAnswer: boolean) => {
   const value = await isReleasable($, found)
-  await update($, releasable, () => value)
-  return value
+  await update($, releasable, () => value === true)
+  if (value === true) {
+    await update($, wasReleasable, () => true)
+  } else if (value === false && afterAnswer && (await read($, wasReleasable))) {
+    await update($, released, () => true)
+  }
+  return value === true
 }
 
 // Release checks run beside the hooks, not in them: gh can take seconds.
 // While release-please has not yet opened its pull request after a turn, the
 // check runs again; a new turn cancels what is still waiting.
-const watchRelease = ($: EngineInterface, band: Band, found: Repo | undefined) => {
+const watchRelease = ($: EngineInterface, band: Band, found: Repo | undefined, afterAnswer = false) => {
   cancelRechecks(band)
   if (found?.releases === undefined) {
     return
   }
-  void checkRelease($, found).then(value => {
+  void checkRelease($, found, afterAnswer).then(value => {
     if (!value && found.releases === 'release-please') {
-      band.rechecks = RECHECK_MS.map(ms => $.clock.after(ms, () => void checkRelease($, found)))
+      band.rechecks = RECHECK_MS.map(ms => $.clock.after(ms, () => void checkRelease($, found, afterAnswer)))
     }
   })
 }
@@ -199,6 +214,7 @@ export const register: Register = on => {
       cancelRechecks(band)
       await begin($, await findOnce($, band))
       await update($, handoff, () => null)
+      await update($, released, () => false)
     }
     return next(e)
   })
@@ -219,7 +235,7 @@ export const register: Register = on => {
     const block = await readNextBlock($, found.statusPath)
     const hint = block === (await read($, nextAtStart)) ? undefined : hintOf(block)
     await update($, handoff, () => hint ?? null)
-    watchRelease($, band, found)
+    watchRelease($, band, found, true)
     return result
   })
 
@@ -228,6 +244,8 @@ export const register: Register = on => {
     const result = await next(e)
     await update($, hasTurn, () => false)
     await update($, handoff, () => null)
+    await update($, wasReleasable, () => false)
+    await update($, released, () => false)
     watchRelease($, band, await findOnce($, band))
     $.ui.invalidate('ui.render')
     return result
@@ -245,6 +263,7 @@ export const register: Register = on => {
     // undefined before the first turn (offer relay:go), null after a turn
     // that queued nothing new (no step on the left), else the queued step.
     const queued = (await read($, hasTurn)) ? await read($, handoff) : undefined
+    const offersClear = typeof queued === 'string' || (queued !== undefined && (await read($, released)))
     const hint = queued === undefined ? hintOf(await readNextBlock($, found.statusPath)) : undefined
     // relay:release only where no step is queued: relay:go never runs it
     // (DEC-4), so the maintainer's press is the decision.
@@ -312,8 +331,8 @@ export const register: Register = on => {
               </Box>,
             ]
 
-    // On the right, always: /clear after a handoff, which starts the next
-    // conversation whose band then offers relay:go, and /exit.
+    // On the right, always: /clear after a handoff or a release, which starts
+    // the next conversation whose band then offers relay:go, and /exit.
     return (
       <Box justifyContent="space-between">
         <Box flexShrink={1}>
@@ -322,7 +341,7 @@ export const register: Register = on => {
         </Box>
         <Box flexShrink={0} columnGap={1}>
           <Text>⌫</Text>
-          {typeof queued === 'string' &&
+          {offersClear &&
             chip('relay-clear', '/clear', ' /clear ', PLAIN, run('clear'), { variant: 'secondary', hotkey: 'c' })}
           {chip('relay-exit', '/exit', ' /exit ', PLAIN, run('exit'), { variant: 'secondary' })}
         </Box>

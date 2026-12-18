@@ -108,6 +108,10 @@ Since 2026-12, when no step is queued and something is releasable, as
 `gh` itself rather than reading a skill-written flag: DEC-4 keeps
 `relay:release` out of the *Next* block, the release pull request opens only
 after the merging turn ends, and the press is the maintainer's decision.
+Since 2026-12, the band also offers `/clear` after a release: when the
+conversation has seen something releasable and a turn that answered leaves
+nothing to release (a definite answer, not a failed `gh`). A release leaves
+the *Next* block alone, so without this the release session had no `/clear`.
 
 *Where:* `plugins/relay-band/`, README.md (Install), AGENTS.md (Layout),
 `release-please-config.json`, `tools/check.py`.

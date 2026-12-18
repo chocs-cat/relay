@@ -70,7 +70,9 @@ something is waiting to be released (an open release-please pull request, or
 entries under a hand-cut changelog's *Unreleased* heading), the band offers
 `▶ relay:release` (`r` on the desktop app), beside `relay:go` in a fresh
 conversation or alone after a turn; it checks with `gh`, again for a few
-minutes after a turn while release-please opens its pull request. An `/exit`
+minutes after a turn while release-please opens its pull request. Once a turn
+has released what the conversation found releasable, the band offers `/clear`
+as it does after a handoff. An `/exit`
 button sits at the right edge whenever the band is shown.
 
 ```sh

@@ -5,9 +5,20 @@ export type NextAtStart = string | null
 export type Handoff = string | null
 // Whether an open release pull request or unreleased changelog entries wait.
 export type Releasable = boolean
+// Whether this conversation has seen something releasable.
+export type WasReleasable = boolean
+// Whether a turn that answered has since left nothing to release.
+export type Released = boolean
 
 declare module 'claude-code' {
   interface PluginState {
-    'relay-band': { hasTurn: HasTurn; nextAtStart: NextAtStart; handoff: Handoff; releasable: Releasable }
+    'relay-band': {
+      hasTurn: HasTurn
+      nextAtStart: NextAtStart
+      handoff: Handoff
+      releasable: Releasable
+      wasReleasable: WasReleasable
+      released: Released
+    }
   }
 }
