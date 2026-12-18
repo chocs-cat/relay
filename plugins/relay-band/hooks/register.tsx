@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Handoff, HasTurn, NextAtStart } from '../types'
+import type { Handoff, HasTurn, NextAtStart, Releasable } from '../types'
 
 // The heading relay:setup writes into AGENTS.md; every relay skill looks for it.
 const RELAY_SECTION = /^## Relay workflow[ \t]*$/m
@@ -17,7 +17,12 @@ const hasTurn = atom({ plugin: 'relay-band', key: 'hasTurn' } as const, false as
 const nextAtStart = atom({ plugin: 'relay-band', key: 'nextAtStart' } as const, null as NextAtStart)
 const handoff = atom({ plugin: 'relay-band', key: 'handoff' } as const, null as Handoff)
 
-// Chip colors: relay:go in the theme's accent, /clear and /exit black on white.
+// Whether something is waiting to be released, as relay:go §4 judges it: an
+// open release-please pull request, or entries under a hand-cut changelog's
+// Unreleased heading. Checked at a load, after each turn and after a /clear.
+const releasable = atom({ plugin: 'relay-band', key: 'releasable' } as const, false as Releasable)
+
+// Chip colors: the step in the theme's accent, /clear and /exit black on white.
 const GO = { color: 'inverseText', backgroundColor: 'claude' }
 const PLAIN = { color: '#000000', backgroundColor: '#ffffff' }
 
@@ -25,9 +30,22 @@ const PLAIN = { color: '#000000', backgroundColor: '#ffffff' }
 const STATUS_SETTING = /^- \*\*Status:\*\* `([^`]+)`/m
 const DEFAULT_STATUS = '.relay/status.md'
 
-// The status file's absolute path, or undefined where the repo has no relay
-// section. The repo's root is the main working tree's, where the file lives.
-const findStatusPath = async ($: EngineInterface) => {
+// The section's release system: release-please, hand-cut, or none.
+const RELEASES_SETTING = /^- \*\*Releases:\*\*\s*(release-please|hand-cut)/im
+
+// release-please's release pull request carries this label until it merges.
+const PENDING_RELEASE = ['gh', 'pr', 'list', '--state', 'open', '--label', 'autorelease: pending', '--json', 'number']
+
+// A merge reaches release-please's pull request a minute or so later, so a
+// turn that left nothing releasable is checked again after these delays.
+const RECHECK_MS = [30_000, 90_000, 180_000]
+
+type Repo = { root: string; statusPath: string; releases: 'release-please' | 'hand-cut' | undefined }
+
+// The repo's root, its status file's absolute path, and its release system, or
+// undefined where the repo has no relay section. The root is the main working
+// tree's, where the status file lives.
+const findRepo = async ($: EngineInterface): Promise<Repo | undefined> => {
   const root = (await $.session.repo())?.root ?? (await $.session.cwd())
   let agents: string
   try {
@@ -40,7 +58,27 @@ const findStatusPath = async ($: EngineInterface) => {
     return undefined
   }
   const path = STATUS_SETTING.exec(section)?.[1] ?? DEFAULT_STATUS
-  return path.startsWith('/') ? path : `${root}/${path}`
+  const releases = RELEASES_SETTING.exec(section)?.[1]?.toLowerCase() as Repo['releases']
+  return { root, statusPath: path.startsWith('/') ? path : `${root}/${path}`, releases }
+}
+
+// Whether the repo has something to release; false whenever it cannot tell.
+const isReleasable = async ($: EngineInterface, repo: Repo) => {
+  try {
+    if (repo.releases === 'release-please') {
+      const { exitCode, stdout } = await $.process.run(PENDING_RELEASE, { cwd: repo.root, timeoutMs: 15_000 })
+      const found: unknown = exitCode === 0 ? JSON.parse(stdout) : []
+      return Array.isArray(found) && found.length > 0
+    }
+    if (repo.releases === 'hand-cut') {
+      const changelog = await $.fs.read(`${repo.root}/CHANGELOG.md`)
+      const unreleased = sectionAfter(changelog, /^## \[?Unreleased\]?.*$/im)
+      return unreleased !== undefined && /^\s*[-*] \S/m.test(unreleased)
+    }
+  } catch {
+    // No gh, no network, no changelog: offer nothing.
+  }
+  return false
 }
 
 // The text under the heading `heading` matches, up to the next `## ` heading.
@@ -97,32 +135,69 @@ const hintOf = (block: string | null) => {
 
 // The conversation's first turn, or a resumed session's start, takes the Next
 // block that a later turn's handoff is measured against.
-const begin = async ($: EngineInterface, statusPath: string | undefined) => {
+const begin = async ($: EngineInterface, repo: Repo | undefined) => {
   if (await read($, hasTurn)) {
     return
   }
-  const block = statusPath === undefined ? null : await readNextBlock($, statusPath)
+  const block = repo === undefined ? null : await readNextBlock($, repo.statusPath)
   await update($, nextAtStart, () => block)
   await update($, hasTurn, () => true)
+}
+
+// What one load of the module keeps: the repo, read from AGENTS.md once, and
+// the release checks still waiting.
+type Band = { repo?: Promise<Repo | undefined>; rechecks: { cancel: () => void }[] }
+
+const findOnce = ($: EngineInterface, band: Band) => (band.repo ??= findRepo($))
+
+const cancelRechecks = (band: Band) => {
+  for (const timer of band.rechecks) {
+    timer.cancel()
+  }
+  band.rechecks = []
+}
+
+const checkRelease = async ($: EngineInterface, found: Repo) => {
+  const value = await isReleasable($, found)
+  await update($, releasable, () => value)
+  return value
+}
+
+// Release checks run beside the hooks, not in them: gh can take seconds.
+// While release-please has not yet opened its pull request after a turn, the
+// check runs again; a new turn cancels what is still waiting.
+const watchRelease = ($: EngineInterface, band: Band, found: Repo | undefined) => {
+  cancelRechecks(band)
+  if (found?.releases === undefined) {
+    return
+  }
+  void checkRelease($, found).then(value => {
+    if (!value && found.releases === 'release-please') {
+      band.rechecks = RECHECK_MS.map(ms => $.clock.after(ms, () => void checkRelease($, found)))
+    }
+  })
 }
 
 export const register: Register = on => {
   // AGENTS.md is read once per load. The status file is read at each drawing
   // and each turn's end, so a /clear's redraw shows the step the last
   // conversation queued.
-  let statusPath: Promise<string | undefined> | undefined
+  const band: Band = { rechecks: [] }
 
   // A resumed session starts with turns of its own.
   on('session.start', async ($, e, next) => {
+    const found = await findOnce($, band)
     if ((await $.session.turns()) > 0) {
-      await begin($, await (statusPath ??= findStatusPath($)))
+      await begin($, found)
     }
+    watchRelease($, band, found)
     return next(e)
   })
 
   on('turn.start', async ($, e, next) => {
     if (e.agentId === undefined) {
-      await begin($, await (statusPath ??= findStatusPath($)))
+      cancelRechecks(band)
+      await begin($, await findOnce($, band))
       await update($, handoff, () => null)
     }
     return next(e)
@@ -137,13 +212,14 @@ export const register: Register = on => {
     if (e.agentId !== undefined || e.reason !== 'answer') {
       return result
     }
-    const path = await (statusPath ??= findStatusPath($))
-    if (path === undefined) {
+    const found = await findOnce($, band)
+    if (found === undefined) {
       return result
     }
-    const block = await readNextBlock($, path)
+    const block = await readNextBlock($, found.statusPath)
     const hint = block === (await read($, nextAtStart)) ? undefined : hintOf(block)
     await update($, handoff, () => hint ?? null)
+    watchRelease($, band, found)
     return result
   })
 
@@ -152,6 +228,7 @@ export const register: Register = on => {
     const result = await next(e)
     await update($, hasTurn, () => false)
     await update($, handoff, () => null)
+    watchRelease($, band, await findOnce($, band))
     $.ui.invalidate('ui.render')
     return result
   })
@@ -161,14 +238,17 @@ export const register: Register = on => {
     if (isBusy) {
       return next(e)
     }
-    const path = await (statusPath ??= findStatusPath($))
-    if (path === undefined) {
+    const found = await findOnce($, band)
+    if (found === undefined) {
       return next(e)
     }
     // undefined before the first turn (offer relay:go), null after a turn
     // that queued nothing new (no step on the left), else the queued step.
     const queued = (await read($, hasTurn)) ? await read($, handoff) : undefined
-    const hint = queued === undefined ? hintOf(await readNextBlock($, path)) : undefined
+    const hint = queued === undefined ? hintOf(await readNextBlock($, found.statusPath)) : undefined
+    // relay:release only where no step is queued: relay:go never runs it
+    // (DEC-4), so the maintainer's press is the decision.
+    const offersRelease = (await read($, releasable)) && hint === undefined && typeof queued !== 'string'
 
     const { Box, Button, Text } = $.ui.resolve(e)
     const run = (command: string) => () =>
@@ -200,12 +280,20 @@ export const register: Register = on => {
         <Button key={key} label={label} {...native} onPress={onPress} />
       )
 
+    const release = (beside: boolean) =>
+      chip('relay-release', '/relay:release', ' ▶ relay:release ', beside ? PLAIN : GO, run('relay:release'), {
+        variant: beside ? 'secondary' : 'primary',
+        hotkey: 'r',
+      })
+
     // The step on the left: relay:go in a fresh conversation, the step a
-    // handoff queued once a turn has made one, nothing otherwise.
+    // handoff queued once a turn has made one, and relay:release beside or
+    // in place of those when nothing is queued and something is releasable.
     const step =
       queued === undefined
         ? [
             chip('relay-go', '/relay:go', ' ▶ relay:go ', GO, run('relay:go'), { variant: 'primary', hotkey: 'g' }),
+            ...(offersRelease ? [<Text key="relay-gap"> </Text>, release(true)] : []),
             ...(hint === undefined
               ? []
               : [
@@ -215,7 +303,9 @@ export const register: Register = on => {
                 ]),
           ]
         : queued === null
-          ? []
+          ? offersRelease
+            ? [release(false)]
+            : []
           : [
               <Box key="relay-queued" flexShrink={1}>
                 <Text dimColor wrap="truncate-end">{`queued: ${queued}`}</Text>

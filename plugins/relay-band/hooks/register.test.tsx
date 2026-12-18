@@ -1,8 +1,11 @@
 import type { On } from 'claude-code'
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 
 const ROOT = '/work/app'
+
+// gh's output, never cut short.
+const WHOLE = { isStdoutTruncated: false, isStderrTruncated: false }
 
 const props = (isWorking = false) => ({
   hasSurvey: false,
@@ -15,8 +18,27 @@ const props = (isWorking = false) => ({
 })
 
 // Stands in for the engine beneath the plugin: its own band, the session's
-// prompt count, its repository, and the files in it.
-const session = (on: On, { turns = 0, files = {} as Record<string, string> } = {}) => {
+// prompt count, its repository, the files in it, and gh, which answers
+// `prs()` and records each command it is asked to run in `ran`.
+const session = (
+  on: On,
+  {
+    turns = 0,
+    files = {} as Record<string, string>,
+    prs = (): number[] | undefined => [],
+    ran = [] as string[][],
+  } = {},
+) => {
+  on('process.run', (_$, e) => {
+    ran.push([...e.argv])
+    const found = prs()
+    return {
+      value:
+        found === undefined
+          ? { exitCode: 1, stdout: '', stderr: 'gh: not logged in', ...WHOLE }
+          : { exitCode: 0, stdout: JSON.stringify(found.map(number => ({ number }))), stderr: '', ...WHOLE },
+    }
+  })
   on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
     const { Box } = $.ui.resolve(e)
     return <Box key="engine" />
@@ -37,6 +59,9 @@ const session = (on: On, { turns = 0, files = {} as Record<string, string> } = {
 }
 
 const RELAY_AGENTS = '# app\n\n## Commands\n\n- make check\n\n## Relay workflow\n\n- Gate: make check\n'
+
+const PLEASE_AGENTS = `${RELAY_AGENTS}- **Releases:** release-please, as *Releases* describes.\n`
+const HAND_CUT_AGENTS = `${RELAY_AGENTS}- **Releases:** hand-cut, as *Releases* describes.\n`
 
 const status = (run: string, why: string) =>
   `# Status\n\n## Next\n\n- **Run:** ${run}\n- **Why:** ${why}\n- **Set by:** \`relay:plan\`, 2026-10-10\n\n## In flight\n\n- **State:** none\n`
@@ -303,4 +328,121 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await handOff($, files)
     expect(await ui.find({ type: 'Button', key: 'relay-clear' })).toBeUndefined()
   })
+
+  // A quick change that merged and left nothing queued.
+  const finishQuick = async ($: Engine, files: Record<string, string>) => {
+    await $.turn.start({ text: '/relay:quick', turnId: 't1' })
+    files[`${ROOT}/.relay/status.md`] = status('—', 'nothing is queued.')
+    await $.turn.complete(complete())
+  }
+
+  const pleaseFiles = () => ({ ...relayFiles(), [`${ROOT}/AGENTS.md`]: PLEASE_AGENTS })
+
+  test(`${surface}: a turn that leaves nothing queued offers relay:release while a release pull request is open`, async ($, on) => {
+    const ran: string[] = []
+    const files = pleaseFiles()
+    const clock = mock.clock(on)
+    session(on, { files, prs: () => [110] })
+    on('command.run', (_$, e) => {
+      ran.push(e.command)
+      return {}
+    })
+
+    const ui = await mount($)
+    await finishQuick($, files)
+    await clock.settle()
+    expect(await ui.find({ type: 'Button', key: 'relay-release' })).toBeDefined()
+    expect(await ui.find({ type: 'Button', key: 'relay-go' })).toBeUndefined()
+    expect(await ui.find({ type: 'Button', key: 'relay-clear' })).toBeUndefined()
+
+    await ui.press({ key: 'relay-release' })
+    expect(ran).toEqual(['relay:release'])
+  })
+
+  test(`${surface}: relay:release appears once release-please opens its pull request`, async ($, on) => {
+    let prs: number[] = []
+    const files = pleaseFiles()
+    const clock = mock.clock(on)
+    session(on, { files, prs: () => prs })
+
+    const ui = await mount($)
+    await finishQuick($, files)
+    await clock.settle()
+    expect(await ui.find({ type: 'Button', key: 'relay-release' })).toBeUndefined()
+    prs = [110]
+    await clock.advance(30_000)
+    expect(await ui.find({ type: 'Button', key: 'relay-release' })).toBeDefined()
+  })
+
+  test(`${surface}: a fresh conversation offers relay:release beside relay:go when nothing is queued`, async ($, on) => {
+    const clock = mock.clock(on)
+    session(on, { files: { [`${ROOT}/AGENTS.md`]: PLEASE_AGENTS }, prs: () => [110] })
+
+    await $.session.start({ cwd: ROOT, surface, isInteractive: true })
+    await clock.settle()
+    const ui = await mount($)
+    expect(await ui.find({ type: 'Button', key: 'relay-go' })).toBeDefined()
+    expect(await ui.find({ type: 'Button', key: 'relay-release' })).toBeDefined()
+  })
+
+  test(`${surface}: no relay:release while a step is queued`, async ($, on) => {
+    const files = pleaseFiles()
+    const clock = mock.clock(on)
+    session(on, { files, prs: () => [110] })
+
+    await $.session.start({ cwd: ROOT, surface, isInteractive: true })
+    await clock.settle()
+    const ui = await mount($)
+    expect(await ui.find({ type: 'Button', key: 'relay-release' })).toBeUndefined()
+    await handOff($, files)
+    await clock.settle()
+    expect(await ui.find({ type: 'Button', key: 'relay-clear' })).toBeDefined()
+    expect(await ui.find({ type: 'Button', key: 'relay-release' })).toBeUndefined()
+  })
+
+  test(`${surface}: no relay:release when gh fails`, async ($, on) => {
+    const files = pleaseFiles()
+    const clock = mock.clock(on)
+    session(on, { files, prs: () => undefined })
+
+    const ui = await mount($)
+    await finishQuick($, files)
+    await clock.advance(200_000)
+    expect(await ui.find({ type: 'Button', key: 'relay-release' })).toBeUndefined()
+  })
+
+  test(`${surface}: gh is not asked where the repo has no release system`, async ($, on) => {
+    const ran: string[][] = []
+    const files = relayFiles()
+    const clock = mock.clock(on)
+    session(on, { files, prs: () => [110], ran })
+
+    const ui = await mount($)
+    await finishQuick($, files)
+    await clock.advance(200_000)
+    expect(ran).toEqual([])
+    expect(await ui.find({ type: 'Button', key: 'relay-release' })).toBeUndefined()
+  })
+
+  for (const [entries, isOffered] of [
+    ['- Fixed the footer.\n', true],
+    ['', false],
+  ] as const) {
+    test(`${surface}: hand-cut, ${isOffered ? 'an' : 'no'} Unreleased entry ${isOffered ? 'offers' : 'offers no'} relay:release`, async ($, on) => {
+      const ran: string[][] = []
+      const files = {
+        ...relayFiles(),
+        [`${ROOT}/AGENTS.md`]: HAND_CUT_AGENTS,
+        [`${ROOT}/CHANGELOG.md`]: `# Changelog\n\n## [Unreleased]\n\n${entries}\n## [0.13.0] - 2026-12-01\n\n- Earlier.\n`,
+      }
+      const clock = mock.clock(on)
+      session(on, { files, ran })
+
+      const ui = await mount($)
+      await finishQuick($, files)
+      await clock.settle()
+      expect(!!(await ui.find({ type: 'Button', key: 'relay-release' }))).toBe(isOffered)
+      expect(ran).toEqual([])
+    })
+  }
 }

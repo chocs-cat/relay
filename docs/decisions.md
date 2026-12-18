@@ -103,6 +103,11 @@ so the skills keep the signal honest instead: each writes the *Next* block
 only once its step is done, after any CI it waits on is green. Since
 2026-12, `/clear` sits in a right-aligned group with an `/exit` button,
 which shows whenever the band does, whether or not a step is offered.
+Since 2026-12, when no step is queued and something is releasable, as
+`relay:go` §4 judges it, the band also offers `relay:release`. The band runs
+`gh` itself rather than reading a skill-written flag: DEC-4 keeps
+`relay:release` out of the *Next* block, the release pull request opens only
+after the merging turn ends, and the press is the maintainer's decision.
 
 *Where:* `plugins/relay-band/`, README.md (Install), AGENTS.md (Layout),
 `release-please-config.json`, `tools/check.py`.

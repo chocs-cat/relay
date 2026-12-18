@@ -65,8 +65,13 @@ Click it, or press ctrl+x tab to focus the band and then Enter (or `g` on the
 desktop app). When a turn ends with an answer and has queued a step the
 conversation did not start with, the band shows that step in place of the
 button and offers `/clear` at its right edge (`c` on the desktop app), so the
-next step starts in a fresh conversation. An `/exit` button sits at the right
-edge whenever the band is shown.
+next step starts in a fresh conversation. When nothing is queued and
+something is waiting to be released (an open release-please pull request, or
+entries under a hand-cut changelog's *Unreleased* heading), the band offers
+`▶ relay:release` (`r` on the desktop app), beside `relay:go` in a fresh
+conversation or alone after a turn; it checks with `gh`, again for a few
+minutes after a turn while release-please opens its pull request. An `/exit`
+button sits at the right edge whenever the band is shown.
 
 ```sh
 claude plugin install relay-band@relay
