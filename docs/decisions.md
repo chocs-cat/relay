@@ -100,7 +100,9 @@ handoff is complete, and each relay step runs in a fresh session. A changed
 block, rather than a write to the status file, is the signal because skills
 also update the file mid-step. The band cannot see a turn's background work,
 so the skills keep the signal honest instead: each writes the *Next* block
-only once its step is done, after any CI it waits on is green.
+only once its step is done, after any CI it waits on is green. Since
+2026-12, `/clear` sits in a right-aligned group with an `/exit` button,
+which shows whenever the band does, whether or not a step is offered.
 
 *Where:* `plugins/relay-band/`, README.md (Install), AGENTS.md (Layout),
 `release-please-config.json`, `tools/check.py`.

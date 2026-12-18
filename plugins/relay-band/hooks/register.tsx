@@ -17,6 +17,10 @@ const hasTurn = atom({ plugin: 'relay-band', key: 'hasTurn' } as const, false as
 const nextAtStart = atom({ plugin: 'relay-band', key: 'nextAtStart' } as const, null as NextAtStart)
 const handoff = atom({ plugin: 'relay-band', key: 'handoff' } as const, null as Handoff)
 
+// Chip colors: relay:go in the theme's accent, /clear and /exit black on white.
+const GO = { color: 'inverseText', backgroundColor: 'claude' }
+const PLAIN = { color: '#000000', backgroundColor: '#ffffff' }
+
 // The section's setting that moves the status file, and where it is otherwise.
 const STATUS_SETTING = /^- \*\*Status:\*\* `([^`]+)`/m
 const DEFAULT_STATUS = '.relay/status.md'
@@ -157,14 +161,14 @@ export const register: Register = on => {
     if (isBusy) {
       return next(e)
     }
-    const queued = (await read($, hasTurn)) ? await read($, handoff) : undefined
-    if (queued === null) {
-      return next(e)
-    }
     const path = await (statusPath ??= findStatusPath($))
     if (path === undefined) {
       return next(e)
     }
+    // undefined before the first turn (offer relay:go), null after a turn
+    // that queued nothing new (no step on the left), else the queued step.
+    const queued = (await read($, hasTurn)) ? await read($, handoff) : undefined
+    const hint = queued === undefined ? hintOf(await readNextBlock($, path)) : undefined
 
     const { Box, Button, Text } = $.ui.resolve(e)
     const run = (command: string) => () =>
@@ -172,54 +176,66 @@ export const register: Register = on => {
         $.ui.toast(`relay-band: ${error instanceof Error ? error.message : String(error)}`)
       })
 
-    // After a handoff, the band offers the /clear that starts the next
-    // conversation, whose band then offers relay:go.
-    if (queued !== undefined) {
-      return (
-        <Box>
-          <Text color="claude">⇄ </Text>
-          {e.surface === 'terminal' ? (
-            <Button key="relay-clear" label="/clear" plain onPress={run('clear')}>
-              <Text bold color="inverseText" backgroundColor="claude">
-                {' ▶ /clear '}
-              </Text>
-            </Button>
-          ) : (
-            <Button key="relay-clear" label="/clear" hotkey="c" variant="primary" onPress={run('clear')} />
-          )}
-          <Box flexShrink={1}>
-            <Text dimColor wrap="truncate-end">{` queued: ${queued}`}</Text>
-          </Box>
-        </Box>
-      )
-    }
-
-    const hint = hintOf(await readNextBlock($, path))
-    const go = run('relay:go')
-
     // The terminal's Button chrome pads its label (`[ label ]`); a plain Button
     // holding one filled Text draws a chip instead. It stays one Text: the
     // pointer and the focus invert each child, so parts of different colors
     // would each flip their own way. Other surfaces draw a native button
-    // either way, so they keep the label. The mark sits in front, outside the
-    // Button, so a hover leaves it alone.
+    // either way, so they keep the label. The marks sit outside the Buttons,
+    // so a hover leaves them alone.
+    const chip = (
+      key: string,
+      label: string,
+      text: string,
+      colors: { color: string; backgroundColor: string },
+      onPress: () => void,
+      native: { variant: 'primary' | 'secondary'; hotkey?: string },
+    ) =>
+      e.surface === 'terminal' ? (
+        <Button key={key} label={label} plain onPress={onPress}>
+          <Text bold {...colors}>
+            {text}
+          </Text>
+        </Button>
+      ) : (
+        <Button key={key} label={label} {...native} onPress={onPress} />
+      )
+
+    // The step on the left: relay:go in a fresh conversation, the step a
+    // handoff queued once a turn has made one, nothing otherwise.
+    const step =
+      queued === undefined
+        ? [
+            chip('relay-go', '/relay:go', ' ▶ relay:go ', GO, run('relay:go'), { variant: 'primary', hotkey: 'g' }),
+            ...(hint === undefined
+              ? []
+              : [
+                  <Box key="relay-hint" flexShrink={1}>
+                    <Text dimColor wrap="truncate-end">{` ${hint}`}</Text>
+                  </Box>,
+                ]),
+          ]
+        : queued === null
+          ? []
+          : [
+              <Box key="relay-queued" flexShrink={1}>
+                <Text dimColor wrap="truncate-end">{`queued: ${queued}`}</Text>
+              </Box>,
+            ]
+
+    // On the right, always: /clear after a handoff, which starts the next
+    // conversation whose band then offers relay:go, and /exit.
     return (
-      <Box>
-        <Text color="claude">⇄ </Text>
-        {e.surface === 'terminal' ? (
-          <Button key="relay-go" label="/relay:go" plain onPress={go}>
-            <Text bold color="inverseText" backgroundColor="claude">
-              {' ▶ relay:go '}
-            </Text>
-          </Button>
-        ) : (
-          <Button key="relay-go" label="/relay:go" hotkey="g" variant="primary" onPress={go} />
-        )}
-        {hint !== undefined && (
-          <Box flexShrink={1}>
-            <Text dimColor wrap="truncate-end">{` ${hint}`}</Text>
-          </Box>
-        )}
+      <Box justifyContent="space-between">
+        <Box flexShrink={1}>
+          {step.length > 0 && <Text color="claude">⇄ </Text>}
+          {step}
+        </Box>
+        <Box flexShrink={0} columnGap={1}>
+          <Text>⌫</Text>
+          {typeof queued === 'string' &&
+            chip('relay-clear', '/clear', ' /clear ', PLAIN, run('clear'), { variant: 'secondary', hotkey: 'c' })}
+          {chip('relay-exit', '/exit', ' /exit ', PLAIN, run('exit'), { variant: 'secondary' })}
+        </Box>
       </Box>
     )
   })

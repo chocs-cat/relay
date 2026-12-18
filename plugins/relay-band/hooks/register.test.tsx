@@ -6,6 +6,7 @@ const ROOT = '/work/app'
 
 const props = (isWorking = false) => ({
   hasSurvey: false,
+  isCollapsed: false,
   isWorking,
   maxRows: 10,
   bodyColumns: 80,
@@ -65,6 +66,36 @@ for (const surface of ['terminal', 'desktop'] as const) {
 
     await ui.press({ key: 'relay-go' })
     expect(ran).toEqual(['relay:go'])
+  })
+
+  test(`${surface}: /exit is offered in every state, and pressing it runs exit`, async ($, on) => {
+    const ran: string[] = []
+    const files = relayFiles()
+    session(on, { files })
+    on('command.run', (_$, e) => {
+      ran.push(e.command)
+      return {}
+    })
+
+    const ui = await mount($)
+    expect(await ui.find({ type: 'Button', key: 'relay-exit' })).toBeDefined()
+    await $.turn.start({ text: 'hi', turnId: 't1' })
+    await $.turn.complete(complete())
+    expect(await ui.find({ type: 'Button', key: 'relay-go' })).toBeUndefined()
+    expect(await ui.find({ type: 'Button', key: 'relay-exit' })).toBeDefined()
+    await handOff($, files)
+    expect(await ui.find({ type: 'Button', key: 'relay-clear' })).toBeDefined()
+    expect(await ui.find({ type: 'Button', key: 'relay-exit' })).toBeDefined()
+
+    await ui.press({ key: 'relay-exit' })
+    expect(ran).toEqual(['exit'])
+  })
+
+  test(`${surface}: no /exit while a turn runs or outside a relay repo`, async ($, on) => {
+    session(on, { files: { [`${ROOT}/AGENTS.md`]: '# app\n' } })
+
+    expect(await (await mount($)).find({ type: 'Button', key: 'relay-exit' })).toBeUndefined()
+    expect(await (await mount($, true)).find({ type: 'Button', key: 'relay-exit' })).toBeUndefined()
   })
 
   test(`${surface}: hidden once a turn starts`, async ($, on) => {
@@ -203,7 +234,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await ui.find({ type: 'Button', key: 'relay-go' })).toBeUndefined()
     expect(await ui.find({ type: 'Button', key: 'relay-clear' })).toBeDefined()
     const hint = await ui.find({ type: 'Text', text: /queued/ })
-    expect(hint?.text).toBe(' queued: relay:review · P0002-C03 is awaiting review.')
+    expect(hint?.text).toBe('queued: relay:review · P0002-C03 is awaiting review.')
 
     await ui.press({ key: 'relay-clear' })
     expect(ran).toEqual(['clear'])
