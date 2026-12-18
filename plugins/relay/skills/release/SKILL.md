@@ -1,6 +1,6 @@
 ---
 name: release
-description: Cut a release in a relay-workflow repo, under either release system the repo uses. For hand-cut releases it derives the SemVer version from the changelog's Unreleased section, dates it, optionally snapshots the shipped docs, lands the preparation through a pull request, merges into a separate release branch when there is one, creates and pushes the annotated tag, and verifies what it publishes. For release-please it reviews the open release pull request's version and changelog against the commits behind it, corrects commit types, merges it with the maintainer's go-ahead, and verifies the tag and publication. Use in a repo whose AGENTS.md has a "Relay workflow" section, for "relay:release", "cut a release", "release v1.2.3", or "publish the next version".
+description: Cut a release in a relay-workflow repo, under either release system the repo uses. For hand-cut releases it derives the SemVer version from the changelog's Unreleased section, dates it, optionally snapshots the shipped docs, lands the preparation through a pull request, merges into a separate release branch when there is one, creates and pushes the annotated tag, and verifies what it publishes. For release-please it reviews the open release pull request's version and changelog against the commits behind it, corrects commit types, merges it with the maintainer's go-ahead, and verifies the tag and publication. Last, it reinstalls the released tool on this machine when it is installed there from the working copy. Use in a repo whose AGENTS.md has a "Relay workflow" section, for "relay:release", "cut a release", "release v1.2.3", or "publish the next version".
 ---
 
 # Cut a release
@@ -164,7 +164,7 @@ Then verify according to what publishes the release:
 - **The tag alone:** confirm `origin` has the tag at the verified commit
   (`git ls-remote --tags origin <tag>`).
 
-Then run §C's publication checks.
+Then run §C's publication checks and local install.
 
 ## B. release-please
 
@@ -220,9 +220,9 @@ Find the release workflow run on the merge commit and watch it to completion
 `origin` at the merge commit, the GitHub Release exists with notes matching
 the new changelog section, the pull request's label changed to
 `autorelease: tagged`, and every publish job succeeded. Then run §C's
-publication checks.
+publication checks and local install.
 
-## C. Publication checks (both systems)
+## C. Publication checks and local install (both systems)
 
 If the release carries assets, download all of them and their checksum files
 into a fresh temporary directory and verify every checksum. If it publishes to
@@ -231,6 +231,17 @@ a registry, confirm the registry serves the new version (`pip index versions`,
 *Releases* section lists: inspect each archive's contents, and run the native
 build's executables with a harmless help or version flag when they provide
 one. Never execute a binary built for another architecture.
+
+Once every publication step has succeeded (registries, package taps, and
+any other channel the *Releases* section names), release it on this machine
+too. Fast-forward local `<release>` to the release commit and check it out in
+the main working tree. Then, if the project is installed here as an editable
+uv tool from this working copy (a receipt under `uv tool dir`,
+`<tool>/uv-receipt.toml`, whose `editable` path is the repository root),
+reinstall it: `uv tool install -e --reinstall <repository root>`. Confirm the
+installed command reports the new version where it has a version flag. If the
+repo's AGENTS.md or local notes name another local install step, run that
+instead. With no local install, skip this and say so in the report.
 
 ## D. Recovery after a tag exists
 
@@ -271,5 +282,5 @@ references: the version and why, the pull
 requests involved (preparation and release for hand-cut, the release pull
 request and any commit overrides for release-please), the release commit and
 tag, the workflow run URL if any, published assets or registry versions and the
-check results, the documentation snapshot's size if any, and any recovery
+check results, the local reinstall if one ran, the documentation snapshot's size if any, and any recovery
 action.

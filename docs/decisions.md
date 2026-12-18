@@ -211,3 +211,16 @@ changes settings.
 
 *Where:* `skills/update/SKILL.md`, `skills/update/MIGRATIONS.md`,
 `skills/setup/templates/relay.toml`, `skills/go/SKILL.md` §5.
+
+## DEC-14: A release ends with the local install (2026-12)
+
+`relay:release` finishes on the maintainer's machine: after every publication
+channel has succeeded, it reinstalls the released tool from the working copy
+when it is installed there as an editable uv tool, or runs the local install
+step the repository's notes name. Otherwise the maintainer keeps running the
+previous version's entry points and metadata until they remember to reinstall.
+It runs last, so a failed publication never leaves the local copy ahead of
+what users can get. It detects the editable install from uv's tool receipt
+rather than from a setting, so no repository needs a migration for it.
+
+*Where:* `skills/release/SKILL.md` §C.

@@ -28,7 +28,7 @@ Seven skills run the work, and an eighth runs whichever comes next:
 | `relay:plan` | Cuts the next chunk brief: the contracts the chunk must meet, not the details. |
 | `relay:execute` | Builds the brief unit by unit, with tests at its boundaries, on its own branch and draft pull request. |
 | `relay:review` | Reviews the chunk against the design docs and a short checklist, then sends it back or merges it. |
-| `relay:release` | Cuts a version, by hand from the changelog or through release-please. `relay:go` only ever suggests it. |
+| `relay:release` | Cuts a version, by hand from the changelog or through release-please, then reinstalls it on your machine when it is installed there from the working copy. `relay:go` only ever suggests it. |
 | `relay:setup` | Adds the workflow to a repository, or adopts a planner/executor process it already has. |
 | `relay:update` | Brings a repository set up by an earlier relay up to date, offering each change since its last review, and changes its relay settings. `relay:go` only ever suggests it. |
 
