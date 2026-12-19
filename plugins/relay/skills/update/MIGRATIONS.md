@@ -21,6 +21,23 @@ and may name what it **Requires**, what it **Supersedes**, and its **Scope**:
 `local` when it changes the git-ignored files under `.relay/`, which the
 stamp cannot vouch for, so they are checked on every update.
 
+## 8: The baseline *Workflow* rule stays as written
+
+- **Since:** relay 0.15.0
+- **Detect:** AGENTS.md's *Workflow* section states no relay-specific branch
+  rule (no "per chunk", `chunk/`, or `plan/<slug>`), and the
+  `## Relay workflow` section has the paragraph saying how relay applies the
+  *Workflow* section's branch rules.
+- **Apply:** relay no longer rewrites the baseline's branch rule, which
+  another tool may own and update (DEC-16). In the *Workflow* section, put
+  back the rule `relay:setup` replaced: find its original wording in
+  AGENTS.md's history (`git log -p -S chunk -- AGENTS.md`), and if none turns
+  up, write the general rule ("One branch and pull request per change"). In
+  the `## Relay workflow` section, replace the paragraph that begins "Code
+  reaches the integration branch" with the two from
+  `templates/agents-section.md` (the branches paragraph and the one after
+  it).
+
 ## 7: Releases follow the *Releases* section, not `relay:release`
 
 - **Since:** relay 0.15.0

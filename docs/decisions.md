@@ -268,3 +268,19 @@ relay repositories only, what a release tool does for every repository.
 *Where:* `skills/go/SKILL.md` §4, `skills/release/SKILL.md`,
 `skills/setup/SKILL.md` §1, `skills/update/MIGRATIONS.md` (7),
 `plugins/relay-band/hooks/register.tsx`.
+
+## DEC-16: relay follows the sections other tools wrote (2026-12)
+
+When AGENTS.md already has a section another tool wrote (an instructions
+tool's *Workflow*, a release tool's *Releases*), relay adds to it or follows
+it, and doesn't rewrite it: relay's own section says how relay applies it.
+Rewriting it was ruled out because that tool's later updates and relay's edits
+overwrite each other: an update brings the old rule back, or fails to apply
+because the text changed. `relay:setup` therefore keeps the baseline's branch
+and pull request rule ("One branch and pull request per change") as written,
+and the Relay workflow section says that a chunk, a `relay:quick` change, and
+a planning change are each one change, with their own branch names;
+`relay:update`'s migration 8 undoes the earlier rewrite.
+
+*Where:* `skills/setup/SKILL.md` §2, `skills/setup/templates/agents-section.md`,
+`skills/update/MIGRATIONS.md` (8).

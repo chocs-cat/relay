@@ -26,7 +26,12 @@ cuts them. relay tells the release system from the repository: a
 none. When something is releasable and no chunk is in flight, `relay:go`
 offers a release and, on a yes, follows the *Releases* section.
 
-Code reaches the integration branch only through a chunk or fix pull
+The *Workflow* section's branch and pull request rules apply to relay's work
+as written: a chunk, a `relay:quick` change, and a planning change (doc fixes,
+decision-log entries) are each one change, on its own branch (`chunk/<id>`,
+`quick/<slug>`, `plan/<slug>`) and pull request into the integration branch.
+
+Code reaches the integration branch only through a chunk or quick pull
 request, so every change gets tests and a CI run. The status file is the
 handoff between sessions: run each step in a fresh session. Every step ends
 with a few plain lines for the maintainer (what changed, what is worth

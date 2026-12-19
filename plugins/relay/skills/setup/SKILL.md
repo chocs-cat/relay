@@ -133,9 +133,10 @@ section. A repo that wants releases gets that section and its tool separately.
 The relay changes a few things an existing baseline may say. Edit those
 sections so AGENTS.md never states two rules for the same thing:
 
-- **Workflow.** "One branch and pull request per change" becomes one chunk
-  branch and pull request per chunk, plus `plan/<slug>` branches for planning
-  changes. Code changes arrive through chunks.
+- **Workflow.** Leave the baseline's branch and pull request rules as they
+  are, such as "One branch and pull request per change": another tool may
+  have written them and update them later (DEC-16). The relay section's
+  paragraph on branches says how relay applies them.
 - **release-please.** If AGENTS.md requires Conventional Commits for every
   commit message, narrow it to pull request titles: those become the squash
   commits release-please reads, while unit commits on a chunk branch keep their
