@@ -9,10 +9,50 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    # Decides whether `check` runs. The path filter lives here, not in a
+    # workflow-level paths-ignore: a skipped workflow never reports `check`,
+    # so a pull request it skips would wait on the required check forever.
+    name: changes
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          # Paths nothing in `make check` reads, as an extended regex: a pull
+          # request that touches only these skips `check`. Never list this
+          # workflow; a change to it must run.
+          SKIP: '^(docs/|AGENTS\.md$|CLAUDE\.md$|README\.md$|CHANGELOG\.md$|LICENSE$|\.gitignore$|\.agents/repokit\.toml$|\.github/dependabot\.yml$|\.github/workflows/(pr-title|release)\.yml$|release-please-config\.json$)'
+        run: |
+          if [ -z "$PR" ]; then
+            echo code=true >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Both sides of a rename count, so moving code into docs/ still runs.
+          files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate \
+            --jq '.[] | .filename, (.previous_filename // empty)')
+          if grep -qvE "$SKIP" <<<"$files"; then
+            echo code=true >> "$GITHUB_OUTPUT"
+          else
+            echo code=false >> "$GITHUB_OUTPUT"
+          fi
+
+  # The matrix is written from [repokit.ci] in .agents/repokit.toml; change it
+  # there first.
   check:
     # The job name is the required status check on master, so rename it only
     # together with the branch protection.
     name: check
+    needs: changes
+    # A job skipped by its `if:` reports success, which lets a docs-only pull
+    # request merge. Anything but an explicit `false` runs it, so a failed
+    # `changes` job still runs the checks instead of skipping them.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

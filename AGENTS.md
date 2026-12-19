@@ -53,12 +53,19 @@ the way it is.
   *Releases* describes.
 - CI must pass before a merge; don't bypass a failing required check (no
   `gh pr merge --admin`).
+- CI runs `make check` on one Linux job, and skips it on pull requests that
+  touch only paths the check doesn't read (the `SKIP` pattern in
+  `.github/workflows/ci.yml`). Change the matrix in `[repokit.ci]` in
+  `.agents/repokit.toml`, and keep it small: a job needs a reason there.
 - Keep README.md's skill table and install steps in step with any change to
   the skills' names or what they do, in the same pull request.
 
 ## Releases
 
-Releases are automated with release-please, from Conventional Commits.
+Releases are automated with release-please, from Conventional Commits. To
+cut one, use repokit's release skill (`repokit:release`): it reviews the
+release pull request against its commits, merges it on the maintainer's
+go-ahead, and verifies what that publishes.
 
 - **Conventional Commits** for commit messages and pull request titles (CI
   checks titles): `feat:`, `fix:`, `perf:`, `docs:`, `refactor:`, `test:`,
