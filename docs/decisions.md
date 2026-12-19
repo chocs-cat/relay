@@ -295,8 +295,14 @@ workflow section (#42, migration 11). The gate is the check command the
 Gate setting points to *Commands* (naming an interim command only while it
 gives none), the CI setting is gone, and `relay:setup` no longer offers to
 build a check command, only says one is missing (#43, migration 12).
+The baseline follows it too: when a repo has no AGENTS.md, `relay:setup`
+writes only what relay needs (a title, the decision-log pointer, its own
+section, the CLAUDE.md import, and the log) and reports the missing project
+description, *Commands*, and *Workflow* instead of writing them, since a
+repo-setup or instructions tool may write them later (#52). A minimal
+baseline for repos with nothing was ruled out for the same overlap.
 
-*Where:* `skills/setup/SKILL.md` §0, §1, §2, §4, and §5,
-`skills/setup/templates/agents-section.md`, `skills/execute/SKILL.md` §2, the
-other skills' *Settings*, `skills/update/SKILL.md` §4,
-`skills/update/MIGRATIONS.md` (8, 9, 10, 11, 12).
+*Where:* `skills/setup/SKILL.md` §0, §1, §2, §4, §5, and §7,
+`skills/setup/templates/agents-section.md`, `skills/setup/templates/AGENTS.md`,
+`skills/execute/SKILL.md` §2, the other skills' *Settings*,
+`skills/update/SKILL.md` §4, `skills/update/MIGRATIONS.md` (8, 9, 10, 11, 12).

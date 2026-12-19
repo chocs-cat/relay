@@ -30,11 +30,13 @@ In Claude Code they are invoked as `/relay:<skill>`, and in Codex as
 
 The relay layer sits on an instruction baseline: AGENTS.md with its commands
 and workflow, a decision log, and optionally a **Releases** section and a
-GitHub Issues **Roadmap** section. This skill creates the parts of that
-baseline the relay needs when they are missing, then adds a **Relay workflow**
-section to AGENTS.md, holding the settings the relay skills read, and the
-relay's own process files. The other relay skills refuse to run without the
-section.
+GitHub Issues **Roadmap** section. Most of that baseline belongs to the
+repo's own setup tool or to a person: this skill creates only what the relay
+itself needs when it is missing (an AGENTS.md to hold its section, a CLAUDE.md
+that imports it, and the decision log), and reports the rest as missing. It
+then adds a **Relay workflow** section to AGENTS.md, holding the settings the
+relay skills read, and the relay's own process files. The other relay skills
+refuse to run without the section.
 
 ## Process files stay out of git
 
@@ -63,8 +65,8 @@ They live in `.relay/` at the root of the repository's main working tree, which
 Read AGENTS.md, CLAUDE.md, the README, and any docs index.
 
 - **No baseline** (no AGENTS.md, or one without a decision log): §4 creates
-  what is missing. Keep whatever instructions already exist; never drop a rule
-  silently.
+  what the relay needs, and §7 reports the rest. Keep whatever instructions
+  already exist; never drop a rule silently.
 - **A relay section already exists:** this is an update. Say so in one line,
   then read `../update/SKILL.md`, relative to this file, and follow it from
   the start. It comes back to §3 when git tracks any of the process files, or
@@ -247,12 +249,13 @@ paragraphs.
 
 ## 4. Write the files
 
-1. **Baseline.** Only what is missing:
-   - **AGENTS.md** from `templates/AGENTS.md`: the project in one paragraph,
-     the check command under *Commands* (only one the repo already has: with
-     none, leave the line out, as §1 says), and the branch and pull request
-     rules under *Workflow*, dropping every alternative that does not apply.
-     Keep it short; the relay section carries the rest.
+1. **Baseline.** Only what the relay needs, and only what is missing:
+   - **AGENTS.md** from `templates/AGENTS.md`, when there is none: a title
+     and the pointer to the decision log. Do not write a project description,
+     *Commands*, or *Workflow*: they belong to the repo's own setup or
+     instructions tool, or to a person, and relay's version would conflict
+     with what they write later (DEC-16). Note each one AGENTS.md lacks, for
+     §7.
    - **CLAUDE.md** containing `@AGENTS.md`, so Claude Code reads the same
      instructions. If a CLAUDE.md exists with shared guidance in it, move that
      guidance into AGENTS.md and leave the import plus any Claude-only lines.
@@ -340,7 +343,9 @@ End with a few plain lines for the maintainer, before any IDs:
 - **What changed:** what the relay will now do in this repo, in their terms.
 - **Worth trying:** the first thing to run.
 - **Next:** anything waiting on the maintainer, such as a repository setting,
-  or a check command for *Commands* when the repo has none.
+  a check command for *Commands* when the repo has none, or the baseline
+  sections §4 left out (a project description, *Commands*, *Workflow*), to be
+  added with whatever tool or process the repo uses for its setup.
 
 Then the references: the settings chosen, the files created or adopted, where
 a migration's archive is, the baseline sections created or changed, anything
