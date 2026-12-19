@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up or adopt the relay workflow in a repository. Creates the baseline it needs when missing (AGENTS.md, a CLAUDE.md that imports it, a decision log), writes the "Relay workflow" section of AGENTS.md (branches, gate, CI, GitHub Issues, authority docs, file paths), git-ignores .relay/, and scaffolds the status file, chunk directory, checklists, and project registry in it. Also moves committed process files out of git when it adopts a repo's own planner/executor process. Hands a repo that already has a relay section to relay:update. Use when the user wants to work in chunks, "set up relay", adopt the relay in a repo, migrate a repo's own planner/executor skills onto it, or upgrade from the relay-* skills; and whenever another relay skill stops because AGENTS.md has no relay section.
+description: Set up or adopt the relay workflow in a repository. Creates the baseline it needs when missing (AGENTS.md, a CLAUDE.md that imports it, a decision log), writes the "Relay workflow" section of AGENTS.md (branches, gate budget, GitHub Issues, authority docs, file paths), git-ignores .relay/, and scaffolds the status file, chunk directory, checklists, and project registry in it. Also moves committed process files out of git when it adopts a repo's own planner/executor process. Hands a repo that already has a relay section to relay:update. Use when the user wants to work in chunks, "set up relay", adopt the relay in a repo, migrate a repo's own planner/executor skills onto it, or upgrade from the relay-* skills; and whenever another relay skill stops because AGENTS.md has no relay section.
 ---
 
 # Set up the relay workflow
@@ -81,13 +81,13 @@ Then detect what you can instead of asking for it:
   (`gh api repos/{owner}/{repo}/rulesets`).
 - **Merge settings.** Which merge methods the repository allows:
   `gh api repos/{owner}/{repo} --jq '{allow_squash_merge, allow_merge_commit}'`.
-- **Gate candidates.** A single command that runs every check. AGENTS.md's
-  *Commands* section may already name it; otherwise look for a Makefile
-  `check` or `test` target, `package.json` scripts, a `justfile`, `tox` or
-  `nox`, `cargo`, `go test ./...`.
-- **CI.** `.github/workflows/*.yml`: which workflow runs the checks, on which
-  events (`pull_request` types, whether drafts are skipped, pushes to which
-  branches), and whether it accepts `workflow_dispatch`.
+- **Check command.** The command AGENTS.md's *Commands* section gives for
+  running every check: that is the gate. If it gives none, find the closest
+  existing one: a Makefile `check` or `test` target, `package.json` scripts,
+  a `justfile`, `tox` or `nox`, `cargo`, `go test ./...`.
+- **CI.** Whether a workflow in `.github/workflows/` runs the check command.
+  Nothing about CI is recorded: the skills read the workflows when they need
+  to know when it runs.
 - **Releases and Issues.** What AGENTS.md's *Releases* and *Roadmap* sections
   say, if they exist; a `CHANGELOG.md` and its format; release-please files
   (`release-please-config.json`, a workflow using
@@ -111,10 +111,9 @@ here misdirects every later session.
 |---|---|---|
 | Integration branch | Where chunk and planning pull requests squash-merge. | The default branch. |
 | Release branch | The same branch, or a separate one the integration branch reaches through a merge-commit release pull request (not under release-please). | Same as integration. |
-| Gate | One command that runs every check the repo has, and must pass before every unit commit. Whether CI runs the same targets. | The repo's check command. |
+| Gate | Not a value: the command the *Commands* section gives for running every check, read from there. With none, the closest existing command, as an interim. | A pointer to the *Commands* section. |
 | Gate budget | How long the gate may take before a change must make its tests cheaper. | Its current time, rounded up, or 5 minutes. |
 | Risky changes | Areas where a `relay:quick` goes to review instead of merging itself, on top of stored data, job handling, work in progress, security, and release machinery. | none beyond the defaults |
-| CI | The workflow that runs the gate, and when it does not run (drafts, pushes to the integration branch). | Detected, or `none`. |
 | Authority | The docs that define behavior, in order. | `README.md` and the code's own documentation. |
 | Status, Chunks, Review checklist, Brief checklist, Projects | Where each local process file lives. Always under `.relay/`. | `.relay/status.md`, `.relay/chunks/`, `.relay/review-checklist.md`, `.relay/brief-checklist.md`, `.relay/projects/`. |
 | Decision log, Tools | Where the tracked decision log and review tools live, and the decision log's ID prefix. | An existing decision log as it is, else `docs/decisions.md` (`DEC-n`); `tools/`. |
@@ -122,9 +121,19 @@ here misdirects every later session.
 | Environment | What a session must set up first (a `PATH` entry, a toolchain). | none |
 | Repository settings | What relay added to the repository's settings and why, and whether GitHub enforces the `chunk/**` rule. | Filled in by §5. |
 
-Do not invent a gate. If the repo has no single command that runs its checks,
-record the closest existing command, and offer to make "add a gate command
-that runs every check, and wire it into CI" the first maintenance chunk.
+**Gate.** relay reads the gate from AGENTS.md's *Commands* section, which
+the repo's own setup tool or a person keeps, and doesn't record the command
+itself (DEC-16). Do not invent a gate, and do not offer to build one. If
+*Commands* gives no command that runs every check, say so, recommend adding
+one, run by CI too, with whatever tool or process the repo uses for its
+setup, and write the closest existing command into the Gate line as the
+interim. Once *Commands* gives one, the skills use it and ignore the interim.
+If no workflow runs the check command, say that too, and leave wiring it
+into CI to the repo's own tool or process as well.
+
+**CI.** No setting either: whether CI runs on draft pull requests, or on
+pushes to the integration branch, is in `.github/workflows/`, and the skills
+read it there.
 
 **Releases.** relay does not set releases up or cut them, and there is no
 setting for them: the skills detect the system (a `release-please-config.json`
@@ -240,9 +249,10 @@ paragraphs.
 
 1. **Baseline.** Only what is missing:
    - **AGENTS.md** from `templates/AGENTS.md`: the project in one paragraph,
-     the gate under *Commands*, and the branch and pull request rules under
-     *Workflow*, dropping every alternative that does not apply. Keep it
-     short; the relay section carries the rest.
+     the check command under *Commands* (only one the repo already has: with
+     none, leave the line out, as §1 says), and the branch and pull request
+     rules under *Workflow*, dropping every alternative that does not apply.
+     Keep it short; the relay section carries the rest.
    - **CLAUDE.md** containing `@AGENTS.md`, so Claude Code reads the same
      instructions. If a CLAUDE.md exists with shared guidance in it, move that
      guidance into AGENTS.md and leave the import plus any Claude-only lines.
@@ -329,7 +339,8 @@ End with a few plain lines for the maintainer, before any IDs:
 
 - **What changed:** what the relay will now do in this repo, in their terms.
 - **Worth trying:** the first thing to run.
-- **Next:** anything waiting on the maintainer, such as a repository setting.
+- **Next:** anything waiting on the maintainer, such as a repository setting,
+  or a check command for *Commands* when the repo has none.
 
 Then the references: the settings chosen, the files created or adopted, where
 a migration's archive is, the baseline sections created or changed, anything

@@ -25,8 +25,10 @@ written by `relay:setup`. If there is none, stop and suggest running
 
 - `<integration>` is the **Integration branch**, where chunk and planning pull
   requests merge.
-- `<gate>` is the **Gate** command, which must pass before every unit commit.
-  **Gate budget** is the time it should stay under.
+- `<gate>` is the command AGENTS.md's *Commands* section gives for running
+  every check; the **Gate** setting points there, and names an interim
+  command only while *Commands* gives none. It must pass before every unit
+  commit. **Gate budget** is the time it should stay under.
 - **Authority** lists the docs that define the product's behavior, in order.
   You cite them by section.
 - **Review extras** lists repo-specific checks every review runs, if any.
@@ -150,7 +152,8 @@ Then:
    changelog or a version, and the pull request title is a Conventional
    Commit whose type fits the whole chunk's user-visible effect, with a
    breaking change marked `!`: the title decides the next release. If
-   AGENTS.md says the gate matches CI, check the equality in both directions:
+   the *Commands* section says the check command runs everything CI checks,
+   check the equality in both directions:
    a new gate step needs its own CI step, and a new CI step must be reachable
    from the gate. Any prose that lists the gate's steps (AGENTS.md, the status
    file's environment notes) is maintained by hand too; update it in the

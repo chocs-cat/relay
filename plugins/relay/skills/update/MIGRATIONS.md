@@ -21,6 +21,24 @@ and may name what it **Requires**, what it **Supersedes**, and its **Scope**:
 `local` when it changes the git-ignored files under `.relay/`, which the
 stamp cannot vouch for, so they are checked on every update.
 
+## 12: The gate comes from the *Commands* section, and CI from the workflows
+
+- **Since:** relay 0.15.0
+- **Detect:** the `## Relay workflow` section's **Gate** line points to the
+  *Commands* section's check command and names no command of its own, except
+  as the interim while *Commands* gives none; the section has no **CI** line.
+- **Apply:** relay no longer records the gate command or the CI workflow,
+  which AGENTS.md's *Commands* section and `.github/workflows/` already
+  describe and the repo's own tools keep (DEC-16). Replace the **Gate** line
+  with the one from `templates/agents-section.md`, keeping **Gate budget**,
+  and delete the **CI** line. If *Commands* gives no command that runs every
+  check, keep the old command as the line's interim, and say in the report
+  that the repo has no check command and should add one, run by CI too, with
+  whatever tool or process it uses for its setup; do not build one here. If
+  the old line named a different command from the one *Commands* gives, or
+  said CI runs the same targets while no workflow runs the check command,
+  say so in the report and ask which the maintainer means.
+
 ## 11: relay asks only for the repository settings it needs
 
 - **Since:** relay 0.15.0

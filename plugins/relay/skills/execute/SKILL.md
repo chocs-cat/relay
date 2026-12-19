@@ -19,8 +19,10 @@ written by `relay:setup`. If there is none, stop and suggest running
 
 - `<integration>` is the **Integration branch**, where chunk pull requests
   merge.
-- `<gate>` is the **Gate** command (for example `make check`), which must pass
-  before every unit commit. **Gate budget** is the time it should stay under.
+- `<gate>` is the command AGENTS.md's *Commands* section gives for running
+  every check (for example `make check`); the **Gate** setting points
+  there, and names an interim command only while *Commands* gives none. It must pass before every unit
+  commit. **Gate budget** is the time it should stay under.
 - The release system is detected, not set: a `release-please-config.json`
   at the root means release-please; otherwise a `## Releases` section in
   AGENTS.md means hand-cut releases; otherwise none. The *Releases* section
@@ -122,8 +124,8 @@ pull request exists yet:
    here; if it does not, stop and report it: that is a finding for the
    planner, not your bug to fix. Also look at the most recent CI result for
    `<integration>` (its latest run, or the last merged pull request's checks
-   if pushes there run no CI). A CI failure the gate does not reproduce
-   locally, such as a race, is inherited by your branch: name it in the pull
+   if no workflow in `.github/workflows/` runs on pushes there). A CI
+   failure the gate does not reproduce locally, such as a race, is inherited by your branch: name it in the pull
    request before your first unit rather than discovering it on your own CI.
 2. Create `chunk/<lowercase-id>` from `<integration>` (`P0002-C03` →
    `chunk/p0002-c03`). A pull request needs a commit to open, so make an empty
@@ -135,8 +137,9 @@ pull request exists yet:
    no design decision that is not already in the repo docs. Do not link the
    chunk file: it is not in the repository. Set the status file's
    `Pull request` to `#NN (draft)`. Unit work may now begin. If the repo's CI
-   skips drafts (the **CI** setting says), your local gate is the only check
-   until you mark the pull request ready, so never skip it.
+   skips drafts (its workflows' `pull_request` types or a `draft` condition
+   say so), your local gate is the only check until you mark the pull
+   request ready, so never skip it.
 
 The pipeline state is now visible to anyone who looks. The `chunk/<id>` branch
 carries `<integration>`'s tree until unit `a` changes something: do not re-run

@@ -290,8 +290,13 @@ Repository settings follow the same rule: `relay:setup` reads the merge
 settings and branch rules the repo's own setup applied and asks only for what
 relay needs (squash merges, merge commits for a separate release branch,
 force-push blocked on `chunk/**`), as additions, noting them in the Relay
-workflow section (#42, migration 11).
+workflow section (#42, migration 11). The gate is the check command the
+*Commands* section gives, and when CI runs is read from the workflows: the
+Gate setting points to *Commands* (naming an interim command only while it
+gives none), the CI setting is gone, and `relay:setup` no longer offers to
+build a check command, only says one is missing (#43, migration 12).
 
-*Where:* `skills/setup/SKILL.md` §1, §2, and §5,
+*Where:* `skills/setup/SKILL.md` §0, §1, §2, §4, and §5,
 `skills/setup/templates/agents-section.md`, `skills/execute/SKILL.md` §2, the
-other skills' *Settings*, `skills/update/MIGRATIONS.md` (8, 9, 10, 11).
+other skills' *Settings*, `skills/update/SKILL.md` §4,
+`skills/update/MIGRATIONS.md` (8, 9, 10, 11, 12).

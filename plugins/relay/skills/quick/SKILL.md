@@ -19,7 +19,9 @@ written by `relay:setup`. If there is none, stop and suggest running
 `relay:setup` first. Read the section's settings before anything else. Below:
 
 - `<integration>` is the **Integration branch**, where the pull request merges.
-- `<gate>` is the **Gate** command, which must pass before every commit;
+- `<gate>` is the command AGENTS.md's *Commands* section gives for running
+  every check; the **Gate** setting points there, and names an interim
+  command only while *Commands* gives none. It must pass before every commit;
   **Gate budget** is the time it should stay under.
 - **Risky changes** lists what this repo counts as risky, on top of the
   defaults in §1.

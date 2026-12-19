@@ -25,7 +25,10 @@ written by `relay:setup`. If there is none, stop and suggest running
 
 - `<integration>` is the **Integration branch**, where chunk and planning pull
   requests merge.
-- `<gate>` is the **Gate** command, which must pass before every unit commit.
+- `<gate>` is the command AGENTS.md's *Commands* section gives for running
+  every check; the **Gate** setting points there, and names an interim
+  command only while *Commands* gives none. It must pass before every unit
+  commit.
 - **Authority** lists the docs that define the product's behavior, in order.
   You cite them by section.
 - The release system is detected, not set: a `release-please-config.json`
@@ -138,9 +141,10 @@ are local and need no commit; only tracked changes from step 2 land, through a
    review-checklist entries the chunk is most likely to trip. Every unit cites
    doc sections by number and has a *Done when* an executor can test. A
    unit's *Tests* line names the boundaries to test (the operations, the
-   output contract, an end-to-end flow), not a list of cases. If AGENTS.md
-   says the gate matches CI and a unit adds a gate step, the brief asks for
-   both halves: the gate step and its CI step.
+   output contract, an end-to-end flow), not a list of cases. If the
+   *Commands* section says the check command runs everything CI checks and
+   a unit adds a gate step, the brief asks for both halves: the gate step
+   and its CI step.
    The new chunk's ledger row carries `—` for *Integrated identity*.
    Then take the draft through **every entry in the brief checklist**: the
    catalogue of ways a brief has been wrong at least once, each with the cut

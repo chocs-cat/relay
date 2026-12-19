@@ -81,13 +81,11 @@ the code site and in the doc that carries the rule.
   squash-merge here.
 - **Release branch:** <"same as the integration branch" | `<release>`, reached
   from `<integration>` by a merge-commit release pull request>.
-- **Gate:** `<gate>`, which runs <what it runs>. It passes before every unit
-  commit and push. <"CI runs these same targets." | omit>
+- **Gate:** the command AGENTS.md's *Commands* section gives for running
+  every check<, until it has one: `<closest command>`, which runs <what it
+  runs>>. It passes before every unit commit and push.
 - **Gate budget:** <N minutes | none>. A change that pushes the gate past it
   makes its tests cheaper first.
-- **CI:** <`<workflow file>` runs the gate on pull requests <once ready for
-  review | including drafts>; pushes to `<integration>` <run it | run none> |
-  none>.
 - **Risky changes:** stored data, job handling, anything that could interrupt
   or lose work in progress, security, and release machinery<, plus
   repo-specific areas>. A `relay:quick` that touches one goes to
