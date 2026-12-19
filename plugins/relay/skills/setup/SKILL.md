@@ -76,7 +76,11 @@ Then detect what you can instead of asking for it:
 - **Branches.** The default branch, and any other long-lived branch such as
   `develop` (`git branch -r`). Branch protection, where visible:
   `gh api repos/{owner}/{repo}/branches/<branch>/protection` (a 404 means
-  unprotected or no admin access).
+  unprotected or no admin access; a 403 means GitHub offers none here, as on
+  a private repository on a free plan), and the rulesets
+  (`gh api repos/{owner}/{repo}/rulesets`).
+- **Merge settings.** Which merge methods the repository allows:
+  `gh api repos/{owner}/{repo} --jq '{allow_squash_merge, allow_merge_commit}'`.
 - **Gate candidates.** A single command that runs every check. AGENTS.md's
   *Commands* section may already name it; otherwise look for a Makefile
   `check` or `test` target, `package.json` scripts, a `justfile`, `tox` or
@@ -116,6 +120,7 @@ here misdirects every later session.
 | Decision log, Tools | Where the tracked decision log and review tools live, and the decision log's ID prefix. | An existing decision log as it is, else `docs/decisions.md` (`DEC-n`); `tools/`. |
 | Review extras | Repo-specific checks every review runs. | none |
 | Environment | What a session must set up first (a `PATH` entry, a toolchain). | none |
+| Repository settings | What relay added to the repository's settings and why, and whether GitHub enforces the `chunk/**` rule. | Filled in by §5. |
 
 Do not invent a gate. If the repo has no single command that runs its checks,
 record the closest existing command, and offer to make "add a gate command
@@ -275,17 +280,32 @@ in the form its header gives.
 
 ## 5. Repository settings
 
-The workflow assumes the repository enforces a few things. Compare them with
-what §0 found and recommend changes, but ask before applying any: they are
-outward-facing and affect everyone who uses the repo.
+A repository's merge settings and branch protection belong to its own setup,
+whether a tool or a person applied them. relay asks only for the few its own
+steps need, as additions to what is already there (DEC-16). Compare them with
+what §0 found, and ask before changing any: they are outward-facing and affect
+everyone who uses the repo. Never turn another setting off or replace a
+protection rule or ruleset wholesale; add relay's needs beside it.
 
-- Squash merges enabled (and merge commits, with a separate release branch);
-  rebase merges off; head branches deleted automatically after merge.
-- The integration branch (and a separate release branch) protected: changes
-  through pull requests only, CI required on the latest commit, no
-  force-push.
-- Force-push blocked on `chunk/**`, so a chunk branch's history is the
-  complete record its reviewer reads.
+- **Squash merges allowed.** Every relay pull request squash-merges. Ask only
+  when they are off.
+- **Merge commits allowed, with a separate release branch.** The release pull
+  request from the integration branch merges with a merge commit. A
+  squash-only setup turns them off; ask to turn them on.
+- **Force-push blocked on `chunk/**`**, so a chunk branch's history is the
+  complete record its reviewer reads. Add it as a ruleset or protection rule
+  of its own that blocks force-pushes only, not deletion, since each merge
+  deletes its branch. GitHub refuses rulesets and branch protection on a
+  private repository on a free plan (HTTP 403): say so, and record that the
+  rule is not enforced. Relay sessions follow it either way.
+
+Offer nothing else. If §0 found the integration branch (or a separate release
+branch) unprotected, say so in one line and leave protecting it to the repo's
+own setup tool or process.
+
+Record the result in the relay section's **Repository settings** line, so
+another tool, or a person, changing the repository's settings can see what
+relay added and why.
 
 If the settings name a separate release branch or an integration branch that
 does not exist yet, create it from the current release-branch tip and push it

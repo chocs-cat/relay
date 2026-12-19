@@ -286,7 +286,12 @@ unit commits on a chunk branch from it (#40, migration 9). And a *Roadmap:
 GitHub Issues* section stays as written: its presence turns issues on, in
 place of an `Issues` setting, and the Relay workflow section says where
 designs and chunk briefs live and how they link to issues (#41, migration 10).
+Repository settings follow the same rule: `relay:setup` reads the merge
+settings and branch rules the repo's own setup applied and asks only for what
+relay needs (squash merges, merge commits for a separate release branch,
+force-push blocked on `chunk/**`), as additions, noting them in the Relay
+workflow section (#42, migration 11).
 
-*Where:* `skills/setup/SKILL.md` §1 and §2,
+*Where:* `skills/setup/SKILL.md` §1, §2, and §5,
 `skills/setup/templates/agents-section.md`, `skills/execute/SKILL.md` §2, the
-other skills' *Settings*, `skills/update/MIGRATIONS.md` (8, 9, 10).
+other skills' *Settings*, `skills/update/MIGRATIONS.md` (8, 9, 10, 11).

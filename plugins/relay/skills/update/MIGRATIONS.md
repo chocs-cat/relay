@@ -21,6 +21,24 @@ and may name what it **Requires**, what it **Supersedes**, and its **Scope**:
 `local` when it changes the git-ignored files under `.relay/`, which the
 stamp cannot vouch for, so they are checked on every update.
 
+## 11: relay asks only for the repository settings it needs
+
+- **Since:** relay 0.15.0
+- **Detect:** the `## Relay workflow` section has a **Repository settings**
+  line.
+- **Apply:** relay no longer recommends a full set of repository settings,
+  which the repo's own setup may own and reapply (DEC-16). Read the current
+  merge settings and branch rules, and check only what relay needs, as
+  `../setup/SKILL.md` §5 lists: squash merges allowed, merge commits allowed
+  when there is a separate release branch, and force-push blocked on
+  `chunk/**`. Ask before changing any, and change nothing else: leave every
+  other setting, protection rule, and ruleset as it is, including ones an
+  earlier setup recommended. Then add the **Repository settings** line from
+  `templates/agents-section.md` to the section's settings, after
+  **Environment**, saying whether GitHub enforces the `chunk/**` rule (on a
+  private repository on a free plan it refuses with HTTP 403, and the line
+  says so).
+
 ## 10: Issues follow the *Roadmap* section, not a setting
 
 - **Since:** relay 0.15.0

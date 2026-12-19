@@ -105,3 +105,8 @@ the code site and in the doc that carries the rule.
 - **Tools:** `tools/`, review aids run by hand, outside the gate and the build
 - **Review extras:** <none | repo-specific checks every review runs>.
 - **Environment:** <none | what a session must set up first>.
+- **Repository settings:** relay needs squash merges<, merge commits for the
+  release pull request,> and force-push blocked on `chunk/**` <(a ruleset
+  enforces it) | (GitHub does not enforce it here: a private repository on a
+  free plan)>. Keep them when changing the repository's settings. Never
+  force-push a chunk branch, whether or not GitHub enforces it.
