@@ -18,9 +18,13 @@ plugin's skills (`/relay:<skill>` in Claude Code, `$relay:<skill>` in Codex):
   and draft pull request, then hands it back for review.
 - `relay:review` reviews the chunk in flight, records the review, and either
   sends it back for rework or merges it.
-- `relay:release` cuts a version: by hand from the changelog, or by
-  reviewing and merging release-please's release pull request. It is only
-  ever run on purpose, never by `relay:go`.
+
+Releases are not cut by the relay: the tool the *Releases* section names
+cuts them. relay tells the release system from the repository: a
+`release-please-config.json` at the root means release-please; otherwise a
+*Releases* section means hand-cut releases from the changelog; otherwise
+none. When something is releasable and no chunk is in flight, `relay:go`
+offers a release and, on a yes, follows the *Releases* section.
 
 Code reaches the integration branch only through a chunk or fix pull
 request, so every change gets tests and a CI run. The status file is the
@@ -64,13 +68,6 @@ the code site and in the doc that carries the rule.
 - **CI:** <`<workflow file>` runs the gate on pull requests <once ready for
   review | including drafts>; pushes to `<integration>` <run it | run none> |
   none>.
-- **Releases:** <release-please, as *Releases* describes: a chunk pull
-  request's title is a Conventional Commit for the chunk's user-visible
-  effect, and nobody edits the changelog by hand. Unit commits on a chunk
-  branch keep their relay titles; only the squash commit reaches
-  `<integration>`, titled without the chunk ID. | hand-cut, as *Releases*
-  describes: behavior-bearing unit commits carry their changelog entries, and
-  `relay:release` cuts versions. | none>.
 - **Issues:** <GitHub Issues, as *Roadmap* describes: follow-ups are
   collected at each hand-off and filed as issues once the maintainer picks
   which, related ones grouped into one; a project, fix, or maintenance chunk

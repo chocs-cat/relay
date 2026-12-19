@@ -30,8 +30,10 @@ written by `relay:setup`. If there is none, stop and suggest running
 - **Authority** lists the docs that define the product's behavior, in order.
   You cite them by section.
 - **Review extras** lists repo-specific checks every review runs, if any.
-- **Releases** says whether the repo uses release-please, hand-cut releases,
-  or neither; AGENTS.md's *Releases* section gives the details.
+- The release system is detected, not set: a `release-please-config.json`
+  at the root means release-please; otherwise a `## Releases` section in
+  AGENTS.md means hand-cut releases; otherwise none. The *Releases* section
+  gives the details.
 - **Issues** says whether the repo tracks ideas and follow-ups as GitHub
   issues. With it on, a follow-up becomes an issue, labelled as the *Roadmap*
   section describes, once the maintainer agrees to file it (see **Ending the
@@ -58,7 +60,7 @@ one branch `chunk/<lowercase-id>` and one pull request into `<integration>`,
 which you review on its branch and, on acceptance, squash-merge and delete.
 Nobody rewrites a chunk branch's history, so its `git log` is its complete
 record, a red push included. If the repo keeps a separate **Release branch**,
-never merge into it: only `relay:release` moves it.
+never merge into it: only a release moves it.
 
 The invocation may carry a chunk ID. With none, review the chunk the status
 file names.

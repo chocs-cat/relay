@@ -5,8 +5,8 @@ through `CLAUDE.md`'s `@AGENTS.md` import.
 
 relay is a plugin for Claude Code and Codex that runs a planner/executor
 workflow: the skills in `plugins/relay/skills/` (`go`, `project`, `quick`,
-`plan`, `execute`, `review`, `release`, `setup`, `update`) hand work between
-fresh agent sessions through local process files and pull requests. The product
+`plan`, `execute`, `review`, `setup`, `update`, and the retired `release`
+stub) hand work between fresh agent sessions through local process files and pull requests. The product
 is the skills' text and the templates `setup` copies into other repositories.
 README.md covers installing and using it; `docs/decisions.md` records why it is shaped
 the way it is.

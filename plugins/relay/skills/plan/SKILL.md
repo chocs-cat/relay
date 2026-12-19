@@ -28,8 +28,10 @@ written by `relay:setup`. If there is none, stop and suggest running
 - `<gate>` is the **Gate** command, which must pass before every unit commit.
 - **Authority** lists the docs that define the product's behavior, in order.
   You cite them by section.
-- **Releases** says whether the repo uses release-please, hand-cut releases,
-  or neither; AGENTS.md's *Releases* section gives the details.
+- The release system is detected, not set: a `release-please-config.json`
+  at the root means release-please; otherwise a `## Releases` section in
+  AGENTS.md means hand-cut releases; otherwise none. The *Releases* section
+  gives the details.
 - **Issues** says whether the repo tracks ideas and follow-ups as GitHub
   issues. With it on, follow-ups and maintenance requests may come from
   issues.
@@ -53,7 +55,7 @@ through a short-lived `plan/<slug>` branch and its own squash-merged pull
 request into `<integration>`; wait for its CI and self-review it. A brief, a
 ledger row, a checklist entry, or any other process-file edit needs no pull
 request at all. If the repo keeps a separate **Release branch**, never merge
-into it: only `relay:release` moves it.
+into it: only a release moves it.
 
 The invocation may carry a chunk ID or a short instruction ("cut P0002-C04",
 "cut a chunk for #31", "re-cut P0002-C04"). With neither, cut from the active

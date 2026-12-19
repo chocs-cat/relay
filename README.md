@@ -28,7 +28,7 @@ Seven skills run the work, and an eighth runs whichever comes next:
 | `relay:plan` | Cuts the next chunk brief: the contracts the chunk must meet, not the details. |
 | `relay:execute` | Builds the brief unit by unit, with tests at its boundaries, on its own branch and draft pull request. |
 | `relay:review` | Reviews the chunk against the design docs and a short checklist, then sends it back or merges it. |
-| `relay:release` | Cuts a version, by hand from the changelog or through release-please, then reinstalls it on your machine when it is installed there from the working copy. `relay:go` only ever suggests it. |
+| `relay:release` | Retired: says that releases moved to `AGENTS.md`'s *Releases* section. It is removed in a later release. |
 | `relay:setup` | Adds the workflow to a repository, or adopts a planner/executor process it already has. |
 | `relay:update` | Brings a repository set up by an earlier relay up to date, offering each change since its last review, and changes its relay settings. `relay:go` only ever suggests it. |
 
@@ -68,7 +68,7 @@ button and offers `/clear` at its right edge (`c` on the desktop app), so the
 next step starts in a fresh conversation. When nothing is queued and
 something is waiting to be released (an open release-please pull request, or
 entries under a hand-cut changelog's *Unreleased* heading), the band offers
-`▶ relay:release` (`r` on the desktop app), beside `relay:go` in a fresh
+`▶ Release` (`r` on the desktop app), which runs `relay:go release`, beside `relay:go` in a fresh
 conversation or alone after a turn; it checks with `gh`, again for a few
 minutes after a turn while release-please opens its pull request. Once a turn
 has released what the conversation found releasable, the band offers `/clear`
@@ -101,6 +101,22 @@ when the next step is not clear.
 After you update the plugin, `relay:go` says when a new version has changes
 for your repository. Run `relay:update` to choose which to apply, or to change
 a relay setting.
+
+## Releases
+
+relay doesn't cut releases: the tool your `AGENTS.md`'s *Releases* section
+names does, so releases work the same with or without relay. relay keeps the
+parts only it knows. Sessions record changes as they make them (changelog
+lines under a hand-cut changelog, Conventional Commit titles under
+release-please), and when something is waiting to be released and no chunk
+is being built or reviewed, `relay:go` offers a release. On a yes, it follows
+the *Releases* section; `relay:go release` asks for one directly. Without a
+*Releases* section, nothing is offered.
+
+relay tells the release system from the repository: a
+`release-please-config.json` means release-please; otherwise a *Releases*
+section means hand-cut releases from the changelog. Any release tool will do;
+[repokit](https://github.com/johnfoland/repokit) is one option.
 
 ## Development
 

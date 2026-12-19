@@ -23,8 +23,10 @@ written by `relay:setup`. If there is none, stop and suggest running
   **Gate budget** is the time it should stay under.
 - **Risky changes** lists what this repo counts as risky, on top of the
   defaults in §1.
-- **Releases** says whether the repo uses release-please, hand-cut releases,
-  or neither; AGENTS.md's *Releases* section gives the details.
+- The release system is detected, not set: a `release-please-config.json`
+  at the root means release-please; otherwise a `## Releases` section in
+  AGENTS.md means hand-cut releases; otherwise none. The *Releases* section
+  gives the details.
 - **Issues** says whether the repo tracks ideas and follow-ups as GitHub
   issues.
 - The status file, chunk files, and decision log are at their default paths

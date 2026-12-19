@@ -24,8 +24,10 @@ written by `relay:setup`. If there is none, stop and suggest running
 - `<integration>` is the **Integration branch**; planning changes reach it
   through a `plan/<slug>` pull request.
 - **Authority** lists the docs that define the product's behavior, in order.
-- **Releases** says whether the repo uses release-please, hand-cut releases,
-  or neither; AGENTS.md's *Releases* section gives the details.
+- The release system is detected, not set: a `release-please-config.json`
+  at the root means release-please; otherwise a `## Releases` section in
+  AGENTS.md means hand-cut releases; otherwise none. The *Releases* section
+  gives the details.
 - **Issues** says whether the repo tracks ideas and follow-ups as GitHub
   issues.
 - The status file, decision log, and projects directory are written at their
@@ -219,8 +221,9 @@ tidy: finish or explicitly rework that chunk first.
 
 After either, set the **Next** block to `—`, its Why saying the project
 closed and nothing is queued. When the project leaves releasable changes
-(entries under `[Unreleased]`, or an open release-please pull request), say so
-and suggest `relay:release`; never cut the release yourself.
+(entries under `[Unreleased]`, or an open release-please pull request), offer
+a release as `relay:go`'s §4 does, and on a yes follow AGENTS.md's *Releases*
+section; never release unasked.
 
 ## F. Design change (when the user asks for one)
 

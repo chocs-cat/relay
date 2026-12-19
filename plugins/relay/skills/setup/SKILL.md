@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up or adopt the relay workflow in a repository. Creates the baseline it needs when missing (AGENTS.md, a CLAUDE.md that imports it, a decision log), optionally adds hand-cut releases, writes the "Relay workflow" section of AGENTS.md (branches, gate, CI, releases, GitHub Issues, authority docs, file paths), git-ignores .relay/, and scaffolds the status file, chunk directory, checklists, and project registry in it. Also moves committed process files out of git when it adopts a repo's own planner/executor process. Hands a repo that already has a relay section to relay:update. Use when the user wants to work in chunks, "set up relay", adopt the relay in a repo, migrate a repo's own planner/executor skills onto it, or upgrade from the relay-* skills; and whenever another relay skill stops because AGENTS.md has no relay section.
+description: Set up or adopt the relay workflow in a repository. Creates the baseline it needs when missing (AGENTS.md, a CLAUDE.md that imports it, a decision log), writes the "Relay workflow" section of AGENTS.md (branches, gate, CI, GitHub Issues, authority docs, file paths), git-ignores .relay/, and scaffolds the status file, chunk directory, checklists, and project registry in it. Also moves committed process files out of git when it adopts a repo's own planner/executor process. Hands a repo that already has a relay section to relay:update. Use when the user wants to work in chunks, "set up relay", adopt the relay in a repo, migrate a repo's own planner/executor skills onto it, or upgrade from the relay-* skills; and whenever another relay skill stops because AGENTS.md has no relay section.
 ---
 
 # Set up the relay workflow
@@ -20,8 +20,10 @@ the chunk and take one session. The relay plugin's skills run it:
   draft pull request.
 - `relay:review` (reviewer) reviews the chunk in flight and merges accepted
   work.
-- `relay:release` cuts a version.
 - `relay:update` brings a repository set up by an earlier relay up to date.
+
+Releases are not relay's: AGENTS.md's *Releases* section names the tool
+that cuts them, and `relay:go` offers one when something is releasable.
 
 In Claude Code they are invoked as `/relay:<skill>`, and in Codex as
 `$relay:<skill>`; this file and the others name them `relay:<skill>`.
@@ -104,12 +106,11 @@ here misdirects every later session.
 | Setting | What it holds | Default |
 |---|---|---|
 | Integration branch | Where chunk and planning pull requests squash-merge. | The default branch. |
-| Release branch | The same branch, or a separate one the integration branch reaches through a merge-commit release pull request (hand-cut releases only). | Same as integration. |
+| Release branch | The same branch, or a separate one the integration branch reaches through a merge-commit release pull request (not under release-please). | Same as integration. |
 | Gate | One command that runs every check the repo has, and must pass before every unit commit. Whether CI runs the same targets. | The repo's check command. |
 | Gate budget | How long the gate may take before a change must make its tests cheaper. | Its current time, rounded up, or 5 minutes. |
 | Risky changes | Areas where a `relay:quick` goes to review instead of merging itself, on top of stored data, job handling, work in progress, security, and release machinery. | none beyond the defaults |
 | CI | The workflow that runs the gate, and when it does not run (drafts, pushes to the integration branch). | Detected, or `none`. |
-| Releases | release-please, hand-cut, or none. | What the repo already uses. |
 | Issues | Whether relay files follow-ups and ideas as GitHub issues and starts work from them. | On when AGENTS.md has a Roadmap section. |
 | Authority | The docs that define behavior, in order. | `README.md` and the code's own documentation. |
 | Status, Chunks, Review checklist, Brief checklist, Projects | Where each local process file lives. Always under `.relay/`. | `.relay/status.md`, `.relay/chunks/`, `.relay/review-checklist.md`, `.relay/brief-checklist.md`, `.relay/projects/`. |
@@ -121,17 +122,11 @@ Do not invent a gate. If the repo has no single command that runs its checks,
 record the closest existing command, and offer to make "add a gate command
 that runs every check, and wire it into CI" the first maintenance chunk.
 
-**Releases.** Three choices:
-
-- **release-please**, when the repo already has it: the relay adapts to it
-  (§2), and `relay:release` reviews and merges its release pull requests.
-  This skill does not install release-please; if the user wants it and the
-  repo lacks it, set it up separately first, or choose one of the others.
-- **Hand-cut:** agents keep a Keep a Changelog `[Unreleased]` section as they
-  commit, and `relay:release` derives the version and cuts the release. §4
-  adds it. A separate release branch goes only with hand-cut releases:
-  release-please manages a single branch.
-- **None yet.**
+**Releases.** relay does not set releases up or cut them, and there is no
+setting for them: the skills detect the system (a `release-please-config.json`
+at the root means release-please; otherwise a `## Releases` section in
+AGENTS.md means hand-cut releases; otherwise none) and follow the *Releases*
+section. A repo that wants releases gets that section and its tool separately.
 
 ## 2. Reconcile with the baseline
 
@@ -170,8 +165,8 @@ a migration, and these rules keep it safe:
   breaks every citation in the docs and the code. Compare the existing
   In-flight block and its state names with the relay shape (in
   `templates/status.md`); if they differ, convert the block once, in this
-  change. Existing release and versioning docs become the *Releases* section
-  in its hand-cut form, pointing at them.
+  change. Existing release and versioning docs stay as they are; they belong
+  to the repo's release tool, not to the relay.
 - **Sort every repo-specific rule into a home.** Read the repo's own skills
   line by line. Each rule that is not generic procedure the relay skills
   already carry goes to one of: a setting; **Review extras**; **Environment**;
@@ -207,8 +202,10 @@ a migration, and these rules keep it safe:
 - **Upgrade from the `relay-*` skills.** The plugin renamed them and split
   one: `relay-next` became `relay:review` (review and merge) and
   `relay:plan` (cut the next chunk), and `relay-execute`, `relay-project`,
-  `relay-release`, and `relay-setup` became `relay:execute`,
-  `relay:project`, `relay:release`, and `relay:setup`; `relay:go` is new.
+  and `relay-setup` became `relay:execute`, `relay:project`, and
+  `relay:setup`; `relay:go` is new. `relay-release` has no successor: a
+  release follows AGENTS.md's *Releases* section, as `relay:update`'s
+  migration 7 explains.
   1. Replace the `## Relay workflow` section's prose from
      `templates/agents-section.md`, keeping every setting's current value.
   2. Add the **Next** block to the status file, in the shape and position
@@ -244,34 +241,26 @@ paragraphs.
      guidance into AGENTS.md and leave the import plus any Claude-only lines.
    - **Decision log** at the chosen path from `templates/decisions.md`. Move
      settled questions found in other instruction files into it.
-2. **Hand-cut releases**, if chosen. Add a `## Releases` section to AGENTS.md
-   from `templates/sections/releases-hand-cut.md`, with the behavior-bearing
-   paths (the directories and files whose changes users can observe: source,
-   build files, CI workflows, recorded fixtures), the tag format, the first
-   version, and what publishes a release, asking for what detection cannot
-   settle. Create `CHANGELOG.md` from `templates/CHANGELOG.md` if the repo
-   has none; an existing changelog in another format stays, with a fresh
-   `## [Unreleased]` section added above its entries.
-3. **AGENTS.md's relay section.** Fill `templates/agents-section.md` with the
+2. **AGENTS.md's relay section.** Fill `templates/agents-section.md` with the
    chosen settings, dropping the angle-bracket alternatives that do not apply,
    and insert it as the `## Relay workflow` section after the baseline
    sections, or replace the existing one. Make the §2 edits to the baseline
    sections.
-4. **.gitignore.** Add `/.relay/` with a comment saying it holds the relay's
+3. **.gitignore.** Add `/.relay/` with a comment saying it holds the relay's
    local process files. Confirm with `git check-ignore .relay/status.md`.
-5. **Process files.** For each path setting whose file does not exist yet,
+4. **Process files.** For each path setting whose file does not exist yet,
    copy the matching template into `.relay/`: `templates/status.md`,
    `templates/review-checklist.md`, `templates/brief-checklist.md`,
    `templates/projects/index.md`, and `templates/projects/template.md`. Create
    the empty chunks directory. Fill in the dates, and replace `DEC-n` in the
    templates with the decision log's prefix if it differs.
-6. **Never overwrite an existing file.** When a file already exists at a
+5. **Never overwrite an existing file.** When a file already exists at a
    mapped path in a different format, ask whether to adopt it as it is,
    convert it, or map the setting to a new path.
-7. **Docs index.** If the authority docs have an index (a `docs/README.md`),
+6. **Docs index.** If the authority docs have an index (a `docs/README.md`),
    do not list the process files there: they are not in the repository, and
    AGENTS.md already says where they are.
-8. **The stamp.** A fresh setup writes `.agents/relay.toml` from
+7. **The stamp.** A fresh setup writes `.agents/relay.toml` from
    `templates/relay.toml`, its `level` the highest entry in
    `../update/MIGRATIONS.md`, relative to this file: the templates it just
    copied already have every change. An adoption of existing machinery (§3)
@@ -303,8 +292,7 @@ before anything else, after confirming with the user.
 ## 6. Land it
 
 Show the user a summary of the changes. Unless they say otherwise, land the
-tracked ones (AGENTS.md, CLAUDE.md, the decision log, the changelog,
-`.gitignore`, the stamp, any docs edits, and a migration's removals) like any planner
+tracked ones (AGENTS.md, CLAUDE.md, the decision log, `.gitignore`, the stamp, any docs edits, and a migration's removals) like any planner
 change: a `plan/relay-setup` branch from the integration branch, one commit, a
 pull request (titled as the repo's convention requires), CI, and a
 squash-merge. If the repo has no remote, or the user wants it committed

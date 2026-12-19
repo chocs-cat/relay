@@ -23,9 +23,9 @@ const handoff = atom({ plugin: 'relay-band', key: 'handoff' } as const, null as 
 const releasable = atom({ plugin: 'relay-band', key: 'releasable' } as const, false as Releasable)
 
 // Whether this conversation has seen something releasable, and whether a turn
-// that answered has since left nothing to release: a release is done. The
-// release skills leave the Next block alone (DEC-4), so this, not a handoff,
-// is what offers /clear after one.
+// that answered has since left nothing to release: a release is done. A
+// release leaves the Next block alone (DEC-4), so this, not a handoff, is what
+// offers /clear after one.
 const wasReleasable = atom({ plugin: 'relay-band', key: 'wasReleasable' } as const, false as WasReleasable)
 const released = atom({ plugin: 'relay-band', key: 'released' } as const, false as Released)
 
@@ -37,8 +37,11 @@ const PLAIN = { color: '#000000', backgroundColor: '#ffffff' }
 const STATUS_SETTING = /^- \*\*Status:\*\* `([^`]+)`/m
 const DEFAULT_STATUS = '.relay/status.md'
 
-// The section's release system: release-please, hand-cut, or none.
-const RELEASES_SETTING = /^- \*\*Releases:\*\*\s*(release-please|hand-cut)/im
+// AGENTS.md's Releases section, whose instructions a release follows.
+const RELEASES_SECTION = /^## Releases[ \t]*$/m
+
+// The file whose presence means release-please, as relay:go §4 detects it.
+const RELEASE_PLEASE_CONFIG = 'release-please-config.json'
 
 // release-please's release pull request carries this label until it merges.
 const PENDING_RELEASE = ['gh', 'pr', 'list', '--state', 'open', '--label', 'autorelease: pending', '--json', 'number']
@@ -51,7 +54,9 @@ type Repo = { root: string; statusPath: string; releases: 'release-please' | 'ha
 
 // The repo's root, its status file's absolute path, and its release system, or
 // undefined where the repo has no relay section. The root is the main working
-// tree's, where the status file lives.
+// tree's, where the status file lives. The system is detected as relay:go §4
+// does: none without a Releases section (there is nothing to follow), else
+// release-please where its config file exists, else hand-cut.
 const findRepo = async ($: EngineInterface): Promise<Repo | undefined> => {
   const root = (await $.session.repo())?.root ?? (await $.session.cwd())
   let agents: string
@@ -65,8 +70,17 @@ const findRepo = async ($: EngineInterface): Promise<Repo | undefined> => {
     return undefined
   }
   const path = STATUS_SETTING.exec(section)?.[1] ?? DEFAULT_STATUS
-  const releases = RELEASES_SETTING.exec(section)?.[1]?.toLowerCase() as Repo['releases']
+  const releases = sectionAfter(agents, RELEASES_SECTION) === undefined ? undefined : await systemOf($, root)
   return { root, statusPath: path.startsWith('/') ? path : `${root}/${path}`, releases }
+}
+
+const systemOf = async ($: EngineInterface, root: string): Promise<Repo['releases']> => {
+  try {
+    await $.fs.read(`${root}/${RELEASE_PLEASE_CONFIG}`)
+    return 'release-please'
+  } catch {
+    return 'hand-cut'
+  }
 }
 
 // Whether the repo has something to release; undefined whenever it cannot tell.
@@ -265,13 +279,15 @@ export const register: Register = on => {
     const queued = (await read($, hasTurn)) ? await read($, handoff) : undefined
     const offersClear = typeof queued === 'string' || (queued !== undefined && (await read($, released)))
     const hint = queued === undefined ? hintOf(await readNextBlock($, found.statusPath)) : undefined
-    // relay:release only where no step is queued: relay:go never runs it
-    // (DEC-4), so the maintainer's press is the decision.
+    // Release only where no step is queued: relay:go never starts one unasked
+    // (DEC-4), so the maintainer's press is the decision. It runs
+    // `relay:go release`, which checks nothing is in flight and follows the
+    // Releases section (DEC-15).
     const offersRelease = (await read($, releasable)) && hint === undefined && typeof queued !== 'string'
 
     const { Box, Button, Text } = $.ui.resolve(e)
-    const run = (command: string) => () =>
-      $.command.run({ command }).catch((error: unknown) => {
+    const run = (command: string, args = '') => () =>
+      $.command.run({ command, args }).catch((error: unknown) => {
         $.ui.toast(`relay-band: ${error instanceof Error ? error.message : String(error)}`)
       })
 
@@ -300,13 +316,13 @@ export const register: Register = on => {
       )
 
     const release = (beside: boolean) =>
-      chip('relay-release', '/relay:release', ' ▶ relay:release ', beside ? PLAIN : GO, run('relay:release'), {
+      chip('relay-release', '/relay:go release', ' ▶ Release ', beside ? PLAIN : GO, run('relay:go', 'release'), {
         variant: beside ? 'secondary' : 'primary',
         hotkey: 'r',
       })
 
     // The step on the left: relay:go in a fresh conversation, the step a
-    // handoff queued once a turn has made one, and relay:release beside or
+    // handoff queued once a turn has made one, and Release beside or
     // in place of those when nothing is queued and something is releasable.
     const step =
       queued === undefined

@@ -21,6 +21,25 @@ and may name what it **Requires**, what it **Supersedes**, and its **Scope**:
 `local` when it changes the git-ignored files under `.relay/`, which the
 stamp cannot vouch for, so they are checked on every update.
 
+## 7: Releases follow the *Releases* section, not `relay:release`
+
+- **Since:** relay 0.15.0
+- **Detect:** AGENTS.md names `relay:release` nowhere, and its
+  `## Relay workflow` section has no **Releases** setting line.
+- **Apply:** relay no longer cuts releases: it offers one when something is
+  releasable and no chunk is in flight, and on a yes follows the *Releases*
+  section, whose tool cuts it. It tells the release system from the repo (a
+  `release-please-config.json` means release-please; otherwise a *Releases*
+  section means hand-cut; otherwise none). In the *Releases* section, replace
+  each pointer to `relay:release` with a plain explanation: relay offers a
+  release when one is waiting, and cutting it needs a release tool described
+  in this section; keep the rest of the section (changelog paths, tags,
+  versioning, publication) as it is. In the `## Relay workflow` section,
+  delete the **Releases** setting's line and replace the `relay:release`
+  bullet with the release paragraph from `templates/agents-section.md`. Say
+  in the report what this means for the repo: if its *Releases* section names
+  no tool that cuts a release, it has none until one is described there.
+
 ## 6: Design docs hold contracts, not specs
 
 - **Since:** relay 0.7.0

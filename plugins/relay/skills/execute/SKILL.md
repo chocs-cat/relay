@@ -21,8 +21,10 @@ written by `relay:setup`. If there is none, stop and suggest running
   merge.
 - `<gate>` is the **Gate** command (for example `make check`), which must pass
   before every unit commit. **Gate budget** is the time it should stay under.
-- **Releases** says whether the repo uses release-please, hand-cut releases,
-  or neither; AGENTS.md's *Releases* section gives the details.
+- The release system is detected, not set: a `release-please-config.json`
+  at the root means release-please; otherwise a `## Releases` section in
+  AGENTS.md means hand-cut releases; otherwise none. The *Releases* section
+  gives the details.
 - **Issues** says whether the repo tracks ideas and follow-ups as GitHub
   issues.
 - The status file, chunk briefs, decision log, and review checklist are written

@@ -51,7 +51,10 @@ files written before the block existed.
 
 A release is the maintainer's decision, so `relay:go` only says when something
 is releasable and suggests `relay:release`. No skill writes `relay:release`
-into the *Next* block.
+into the *Next* block. Changed 2026-12: `relay:go` offers a release and, on
+the maintainer's yes (an answer to its question, or `relay:go release`),
+follows the *Releases* section, because relay no longer cuts releases
+(DEC-15); still no skill writes a release into the *Next* block.
 
 *Where:* `skills/go/SKILL.md` §4.
 
@@ -76,7 +79,9 @@ than they caught (DEC-9). Chunks keep one job per session.
 that imports it, a decision log) and owns hand-cut releases, rather than
 calling an instructions skill: users of a public plugin will not have one.
 It detects release-please and a GitHub Issues roadmap but does not install
-them; those are repository conventions outside the relay.
+them; those are repository conventions outside the relay. Changed 2026-12:
+setup no longer adds hand-cut releases either, because releases belong to the
+repo's release tool (DEC-15).
 
 *Where:* `skills/setup/SKILL.md` §1 and §4.
 
@@ -104,10 +109,14 @@ only once its step is done, after any CI it waits on is green. Since
 2026-12, `/clear` sits in a right-aligned group with an `/exit` button,
 which shows whenever the band does, whether or not a step is offered.
 Since 2026-12, when no step is queued and something is releasable, as
-`relay:go` §4 judges it, the band also offers `relay:release`. The band runs
+`relay:go` §4 judges it, the band also offers a release. The band runs
 `gh` itself rather than reading a skill-written flag: DEC-4 keeps
-`relay:release` out of the *Next* block, the release pull request opens only
+releases out of the *Next* block, the release pull request opens only
 after the merging turn ends, and the press is the maintainer's decision.
+Changed 2026-12: the button is `▶ Release` and runs `relay:go release`,
+which checks nothing is in flight and follows the *Releases* section, and the
+band detects the release system from the repo as `relay:go` does, because
+`relay:release` and the Releases setting are gone (DEC-15).
 Since 2026-12, the band also offers `/clear` after a release: when the
 conversation has seen something releasable and a turn that answered leaves
 nothing to release (a definite answer, not a failed `gh`). A release leaves
@@ -233,5 +242,29 @@ previous version's entry points and metadata until they remember to reinstall.
 It runs last, so a failed publication never leaves the local copy ahead of
 what users can get. It detects the editable install from uv's tool receipt
 rather than from a setting, so no repository needs a migration for it.
+Changed 2026-12: retired with `relay:release`; the local install belongs to
+the repo's release tool (DEC-15).
 
-*Where:* `skills/release/SKILL.md` §C.
+*Where:* the repo's release tool.
+
+## DEC-15: Releases belong to the repo's release tool (2026-12)
+
+relay no longer cuts releases. AGENTS.md's *Releases* section names the tool
+that does, so releases work the same in repositories that don't use relay.
+relay keeps what only it can do: recording changes as they are made
+(`relay:execute`'s changelog lines and commit types), noticing that
+something is releasable (`relay:go` §4, `relay:project`'s closeout, the
+band), and checking it is a safe moment (no chunk `executing` or
+`awaiting review`), which moved from the release skill into the offer. On
+the maintainer's yes, relay follows the *Releases* section; with none,
+nothing is offered. The Releases setting is dropped: relay detects the
+system, a `release-please-config.json` meaning release-please, otherwise a
+*Releases* section meaning hand-cut, otherwise none, so the setting cannot
+disagree with the repo. `relay:release` stays one release as a stub that
+says where releases went, and `relay:update`'s migration 7 replaces pointers
+to it. Keeping relay's own release skill was ruled out: it duplicated, for
+relay repositories only, what a release tool does for every repository.
+
+*Where:* `skills/go/SKILL.md` §4, `skills/release/SKILL.md`,
+`skills/setup/SKILL.md` §1, `skills/update/MIGRATIONS.md` (7),
+`plugins/relay-band/hooks/register.tsx`.
