@@ -25,8 +25,9 @@ written by `relay:setup`. If there is none, stop and suggest running
   at the root means release-please; otherwise a `## Releases` section in
   AGENTS.md means hand-cut releases; otherwise none. The *Releases* section
   gives the details.
-- **Issues** says whether the repo tracks ideas and follow-ups as GitHub
-  issues.
+- Issues are detected, not set: a `## Roadmap: GitHub Issues` section in
+  AGENTS.md means the repo tracks ideas and follow-ups as GitHub issues
+  (issues are on), as that section and the Relay workflow section describe.
 - The status file, chunk briefs, decision log, and review checklist are written
   at their default paths: `.relay/status.md`, `.relay/chunks/<ID>.md`,
   `docs/decisions.md` (entries cited as `DEC-n`), and
@@ -253,10 +254,10 @@ Run the full verification the brief requires. Append the report below to the
 chunk file (if an earlier session left a `## Partial report`, replace it).
 Neither the report nor the status file is committed. Then, in order:
 
-1. Settle the follow-ups you noticed and did not do. With **Issues** on, ask
+1. Settle the follow-ups you noticed and did not do. With issues on, ask
    the maintainer once which to file (a multi-select question, each option a
    plain sentence), file those, grouping related ones into one issue, and put
-   their numbers in the report's *Notes*. Without it, list them there;
+   their numbers in the report's *Notes*. Otherwise, list them there;
    `relay:review` carries them to the status file.
 2. Write the pull request body from the report
    (`gh pr edit <NN> --body-file …`). It is the chunk's only remote record, so

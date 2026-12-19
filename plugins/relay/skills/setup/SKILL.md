@@ -111,7 +111,6 @@ here misdirects every later session.
 | Gate budget | How long the gate may take before a change must make its tests cheaper. | Its current time, rounded up, or 5 minutes. |
 | Risky changes | Areas where a `relay:quick` goes to review instead of merging itself, on top of stored data, job handling, work in progress, security, and release machinery. | none beyond the defaults |
 | CI | The workflow that runs the gate, and when it does not run (drafts, pushes to the integration branch). | Detected, or `none`. |
-| Issues | Whether relay files follow-ups and ideas as GitHub issues and starts work from them. | On when AGENTS.md has a Roadmap section. |
 | Authority | The docs that define behavior, in order. | `README.md` and the code's own documentation. |
 | Status, Chunks, Review checklist, Brief checklist, Projects | Where each local process file lives. Always under `.relay/`. | `.relay/status.md`, `.relay/chunks/`, `.relay/review-checklist.md`, `.relay/brief-checklist.md`, `.relay/projects/`. |
 | Decision log, Tools | Where the tracked decision log and review tools live, and the decision log's ID prefix. | An existing decision log as it is, else `docs/decisions.md` (`DEC-n`); `tools/`. |
@@ -128,6 +127,11 @@ at the root means release-please; otherwise a `## Releases` section in
 AGENTS.md means hand-cut releases; otherwise none) and follow the *Releases*
 section. A repo that wants releases gets that section and its tool separately.
 
+**Issues.** No setting either: a `## Roadmap: GitHub Issues` section in
+AGENTS.md means relay files follow-ups and ideas as GitHub issues and starts
+work from them; without one, follow-ups live in the status file. The relay
+section's issues paragraph says how relay applies the Roadmap section.
+
 ## 2. Reconcile with the baseline
 
 The relay changes a few things an existing baseline may say. Edit those
@@ -141,12 +145,10 @@ sections so AGENTS.md never states two rules for the same thing:
   *Releases* section's Conventional Commits for every commit message: the
   relay section's branches paragraph exempts unit commits on a chunk branch
   (DEC-16).
-- **Issues.** If the Roadmap section says work is tracked only in issues,
-  refine it: ideas, bugs, and follow-ups are issues; the design and delivery
-  plan for anything bigger than one chunk live in a project file, and each
-  chunk in its brief, both linking the issues they come from. Change the status
-  template's *Follow-ups* text to say follow-ups are filed as issues once the
-  maintainer picks which.
+- **Roadmap.** Leave a *Roadmap: GitHub Issues* section as it is, even when
+  it says work is tracked only in issues (DEC-16). The relay section's issues
+  paragraph says where designs and chunk briefs live and how they link to
+  issues.
 - **Decision log.** The relay cites decisions by ID. If the existing log has
   no IDs, give its entries IDs once (`DEC-1`, `DEC-2`, … in file order, the
   format `templates/decisions.md` shows), unless it is a table with its own

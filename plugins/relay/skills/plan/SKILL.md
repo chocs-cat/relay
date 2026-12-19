@@ -32,9 +32,10 @@ written by `relay:setup`. If there is none, stop and suggest running
   at the root means release-please; otherwise a `## Releases` section in
   AGENTS.md means hand-cut releases; otherwise none. The *Releases* section
   gives the details.
-- **Issues** says whether the repo tracks ideas and follow-ups as GitHub
-  issues. With it on, follow-ups and maintenance requests may come from
-  issues.
+- Issues are detected, not set: a `## Roadmap: GitHub Issues` section in
+  AGENTS.md means the repo tracks ideas and follow-ups as GitHub issues
+  (issues are on), as that section and the Relay workflow section describe.
+  With them on, follow-ups and maintenance requests may come from issues.
 - The status file, chunk briefs, decision log, checklists, and projects are
   written at their default paths: `.relay/status.md`,
   `.relay/chunks/<ID>.md`, `docs/decisions.md` (entries cited as `DEC-n`),

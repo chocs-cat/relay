@@ -282,7 +282,11 @@ and the Relay workflow section says that a chunk, a `relay:quick` change, and
 a planning change are each one change, with their own branch names;
 `relay:update`'s migration 8 undoes the earlier rewrite. Likewise, a
 commit-message rule stays as written, and the Relay workflow section exempts
-unit commits on a chunk branch from it (#40, migration 9).
+unit commits on a chunk branch from it (#40, migration 9). And a *Roadmap:
+GitHub Issues* section stays as written: its presence turns issues on, in
+place of an `Issues` setting, and the Relay workflow section says where
+designs and chunk briefs live and how they link to issues (#41, migration 10).
 
-*Where:* `skills/setup/SKILL.md` §2, `skills/setup/templates/agents-section.md`,
-`skills/execute/SKILL.md` §2, `skills/update/MIGRATIONS.md` (8, 9).
+*Where:* `skills/setup/SKILL.md` §1 and §2,
+`skills/setup/templates/agents-section.md`, `skills/execute/SKILL.md` §2, the
+other skills' *Settings*, `skills/update/MIGRATIONS.md` (8, 9, 10).

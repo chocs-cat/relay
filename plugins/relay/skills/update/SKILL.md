@@ -82,9 +82,9 @@ is: the entries between have not been reviewed. Land it (§5).
 
 Show the current settings and ask what should change. Setup's §1 says what
 each setting holds and how to choose it, its §2 what a change means for the
-rest of AGENTS.md, and its §4 how to write it. Releases are not a setting:
-they follow AGENTS.md's *Releases* section, which belongs to the repo's
-release tool. Its §5 covers repository settings, when a branch changes. Edit the
+rest of AGENTS.md, and its §4 how to write it. Releases and issues are not
+settings: they follow AGENTS.md's *Releases* and *Roadmap: GitHub Issues*
+sections, which belong to the repo's release tool and roadmap. Its §5 covers repository settings, when a branch changes. Edit the
 setting's value and leave the section's prose alone. Land it (§5), and leave
 the stamp where it is. If the stamp is behind, say so in one line instead of
 running §2.

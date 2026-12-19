@@ -34,10 +34,12 @@ written by `relay:setup`. If there is none, stop and suggest running
   at the root means release-please; otherwise a `## Releases` section in
   AGENTS.md means hand-cut releases; otherwise none. The *Releases* section
   gives the details.
-- **Issues** says whether the repo tracks ideas and follow-ups as GitHub
-  issues. With it on, a follow-up becomes an issue, labelled as the *Roadmap*
+- Issues are detected, not set: a `## Roadmap: GitHub Issues` section in
+  AGENTS.md means the repo tracks ideas and follow-ups as GitHub issues
+  (issues are on), as that section and the Relay workflow section describe.
+  With them on, a follow-up becomes an issue, labelled as the *Roadmap*
   section describes, once the maintainer agrees to file it (see **Ending the
-  session**); without it, a line in the status file.
+  session**); otherwise, a line in the status file.
 - The status file, chunk briefs, decision log, checklists, projects, and tools
   are written at their default paths: `.relay/status.md`,
   `.relay/chunks/<ID>.md`, `docs/decisions.md` (entries cited as `DEC-n`),
@@ -171,16 +173,16 @@ times or under load, no proving that the old code fails the new tests. Reach
 for one only when a specific finding needs it to be settled, and say which.
 
 Settle the follow-ups, the review's and any the report left unfiled. With
-**Issues** on, ask the maintainer once which to file (a multi-select
+issues on, ask the maintainer once which to file (a multi-select
 question, each option a plain sentence), and file those, grouping related
 ones into one issue; the rest are dropped unless the maintainer wants them on
-the status file's list. Without it, they go on that list.
+the status file's list. Otherwise, they go on that list.
 
 Write `## Review` into the chunk file. Then post it on the pull request
 (`gh pr comment <NN> --body-file …`): that copy is the review's only remote
 record, so it opens with a plain sentence or two on what the chunk does for
 someone using the product, describes each finding in full, and drops the
-chunk-file references and checklist entry numbers. With **Issues** on, both
+chunk-file references and checklist entry numbers. With issues on, both
 copies give the numbers of the follow-ups filed.
 
 ```markdown
@@ -274,7 +276,7 @@ Usually the answer is nothing; say so in the review either way.
 
 The status file must let a fresh session resume with nothing but
 `relay:go`: the In-flight and Next blocks in their exact shapes, the active
-project's chunk ledger, and open follow-ups (or, with **Issues** on, a pointer
+project's chunk ledger, and open follow-ups (or, with issues on, a pointer
 to them). It holds the current state and the next step, not history: git, the
 pull requests, and the project ledger hold that. Rewrite its *Now* lines
 rather than appending; keep it under 40 lines. Push and complete any

@@ -21,6 +21,26 @@ and may name what it **Requires**, what it **Supersedes**, and its **Scope**:
 `local` when it changes the git-ignored files under `.relay/`, which the
 stamp cannot vouch for, so they are checked on every update.
 
+## 10: Issues follow the *Roadmap* section, not a setting
+
+- **Since:** relay 0.15.0
+- **Detect:** the `## Relay workflow` section has no **Issues** setting line
+  and has the issues paragraph from `templates/agents-section.md` (it begins
+  "When AGENTS.md has a *Roadmap: GitHub Issues* section"), and the *Roadmap*
+  section says nothing about project files or chunk briefs.
+- **Apply:** relay no longer keeps an **Issues** setting or rewrites the
+  *Roadmap* section, which another tool may own and update (DEC-16): a
+  `## Roadmap: GitHub Issues` section means issues are on. In the *Roadmap*
+  section, put back the wording `relay:setup` refined: find it in AGENTS.md's
+  history (`git log -p -S "project file" -- AGENTS.md`), and if none turns
+  up, delete the sentences about project files and chunk briefs and keep the
+  rest. In the `## Relay workflow` section, delete the **Issues** setting's
+  line and add the issues paragraph from `templates/agents-section.md` after
+  the release paragraph. If the setting said `none` while that section
+  exists, or said issues were on while AGENTS.md has no section with that
+  heading, say in the report that relay now goes by the section, and ask
+  whether that is what the maintainer wants.
+
 ## 9: Unit commits are exempt from commit-message rules, said once
 
 - **Since:** relay 0.15.0

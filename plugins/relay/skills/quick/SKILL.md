@@ -27,8 +27,9 @@ written by `relay:setup`. If there is none, stop and suggest running
   at the root means release-please; otherwise a `## Releases` section in
   AGENTS.md means hand-cut releases; otherwise none. The *Releases* section
   gives the details.
-- **Issues** says whether the repo tracks ideas and follow-ups as GitHub
-  issues.
+- Issues are detected, not set: a `## Roadmap: GitHub Issues` section in
+  AGENTS.md means the repo tracks ideas and follow-ups as GitHub issues
+  (issues are on), as that section and the Relay workflow section describe.
 - The status file, chunk files, and decision log are at their default paths
   (`.relay/status.md`, `.relay/chunks/<ID>.md`, `docs/decisions.md` cited as
   `DEC-n`) unless the settings map them elsewhere.
@@ -136,7 +137,7 @@ End with a few plain lines for the maintainer, before any IDs:
   to try" when there is none.
 - **Next:** what happens next and anything waiting on the maintainer.
 
-Follow-ups you noticed and did not do go in one short list. With **Issues** on,
+Follow-ups you noticed and did not do go in one short list. With issues on,
 ask the maintainer once which to file (a multi-select question), file those,
 grouping related ones into one issue; otherwise add them to the status file's
 *Follow-ups*. Then one line of references: the pull request, the merge commit,

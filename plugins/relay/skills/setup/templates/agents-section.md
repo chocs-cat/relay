@@ -26,6 +26,15 @@ cuts them. relay tells the release system from the repository: a
 none. When something is releasable and no chunk is in flight, `relay:go`
 offers a release and, on a yes, follows the *Releases* section.
 
+When AGENTS.md has a *Roadmap: GitHub Issues* section, relay follows it, and
+issues are on: ideas, bugs, and follow-ups are issues. Follow-ups are
+collected at each hand-off and filed once the maintainer picks which, related
+ones grouped into one. The design and delivery plan for anything bigger than
+one chunk live in a project file, and each chunk in its brief, both linking
+the issues they come from; a project, fix, or maintenance chunk may start from
+an issue, and the pull request that finishes it closes it. Without that
+section, follow-ups live in the status file.
+
 The *Workflow* section's branch and pull request rules apply to relay's work
 as written: a chunk, a `relay:quick` change, and a planning change (doc fixes,
 decision-log entries) are each one change, on its own branch (`chunk/<id>`,
@@ -79,11 +88,6 @@ the code site and in the doc that carries the rule.
 - **CI:** <`<workflow file>` runs the gate on pull requests <once ready for
   review | including drafts>; pushes to `<integration>` <run it | run none> |
   none>.
-- **Issues:** <GitHub Issues, as *Roadmap* describes: follow-ups are
-  collected at each hand-off and filed as issues once the maintainer picks
-  which, related ones grouped into one; a project, fix, or maintenance chunk
-  may start from one, and the pull request that finishes it closes it. |
-  none: follow-ups live in the status file>.
 - **Risky changes:** stored data, job handling, anything that could interrupt
   or lose work in progress, security, and release machinery<, plus
   repo-specific areas>. A `relay:quick` that touches one goes to

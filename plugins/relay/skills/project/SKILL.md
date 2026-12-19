@@ -28,8 +28,9 @@ written by `relay:setup`. If there is none, stop and suggest running
   at the root means release-please; otherwise a `## Releases` section in
   AGENTS.md means hand-cut releases; otherwise none. The *Releases* section
   gives the details.
-- **Issues** says whether the repo tracks ideas and follow-ups as GitHub
-  issues.
+- Issues are detected, not set: a `## Roadmap: GitHub Issues` section in
+  AGENTS.md means the repo tracks ideas and follow-ups as GitHub issues
+  (issues are on), as that section and the Relay workflow section describe.
 - The status file, decision log, and projects directory are written at their
   default paths: `.relay/status.md`, `docs/decisions.md` (entries cited as
   `DEC-n`), and `.relay/projects/` (holding `index.md`, `template.md`, and one
@@ -214,7 +215,7 @@ pull requests that delivered it. The file and chunk ledger remain, locally, as
 history.
 
 `abandoned` is the other terminal state. Record why, which design changes (if
-any) remain authoritative, and where unfinished work went (with **Issues** on,
+any) remain authoritative, and where unfinished work went (with issues on,
 into issues); clear the active pointer if this was the active project. Do not
 abandon a chunk in `executing` or `awaiting review` to make the state look
 tidy: finish or explicitly rework that chunk first.
