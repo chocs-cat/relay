@@ -230,3 +230,7 @@ CLAUDE.local.md
 # types and a tsconfig.json extending them
 plugins/*/.claude-plugin/types/
 plugins/relay-band/tsconfig.json
+
+# The relay workflow's local process files (status, chunk briefs, projects,
+# checklists): working state, never committed
+/.relay/
