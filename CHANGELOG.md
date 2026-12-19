@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/johnfoland/relay/compare/v0.15.0...v0.16.0) (2026-12-19)
+
+
+### Features
+
+* **setup:** leave the baseline AGENTS.md sections to the repo's own setup tool ([#55](https://github.com/johnfoland/relay/issues/55)) ([b371def](https://github.com/johnfoland/relay/commit/b371def6771af47aef622caa008189618e093830)), refs [#52](https://github.com/johnfoland/relay/issues/52)
+
 ## [0.15.0](https://github.com/johnfoland/relay/compare/v0.14.0...v0.15.0) (2026-12-19)
 
 
