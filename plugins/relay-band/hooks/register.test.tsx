@@ -96,34 +96,18 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(ran).toEqual(['relay:go'])
   })
 
-  test(`${surface}: /exit is offered in every state, and pressing it runs exit`, async ($, on) => {
-    const ran: string[] = []
+  test(`${surface}: no /exit, and nothing drawn after a turn that queued nothing`, async ($, on) => {
     const files = relayFiles()
     session(on, { files })
-    on('command.run', (_$, e) => {
-      ran.push(e.command)
-      return {}
-    })
 
     const ui = await mount($)
-    expect(await ui.find({ type: 'Button', key: 'relay-exit' })).toBeDefined()
+    expect(await ui.find({ type: 'Button', key: 'relay-exit' })).toBeUndefined()
     await $.turn.start({ text: 'hi', turnId: 't1' })
     await $.turn.complete(complete())
-    expect(await ui.find({ type: 'Button', key: 'relay-go' })).toBeUndefined()
-    expect(await ui.find({ type: 'Button', key: 'relay-exit' })).toBeDefined()
+    expect(await ui.find({ type: 'Button' })).toBeUndefined()
     await handOff($, files)
     expect(await ui.find({ type: 'Button', key: 'relay-clear' })).toBeDefined()
-    expect(await ui.find({ type: 'Button', key: 'relay-exit' })).toBeDefined()
-
-    await ui.press({ key: 'relay-exit' })
-    expect(ran).toEqual(['exit'])
-  })
-
-  test(`${surface}: no /exit while a turn runs or outside a relay repo`, async ($, on) => {
-    session(on, { files: { [`${ROOT}/AGENTS.md`]: '# app\n' } })
-
-    expect(await (await mount($)).find({ type: 'Button', key: 'relay-exit' })).toBeUndefined()
-    expect(await (await mount($, true)).find({ type: 'Button', key: 'relay-exit' })).toBeUndefined()
+    expect(await ui.find({ type: 'Button', key: 'relay-exit' })).toBeUndefined()
   })
 
   test(`${surface}: hidden once a turn starts`, async ($, on) => {

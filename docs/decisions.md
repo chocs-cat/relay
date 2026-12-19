@@ -106,8 +106,10 @@ block, rather than a write to the status file, is the signal because skills
 also update the file mid-step. The band cannot see a turn's background work,
 so the skills keep the signal honest instead: each writes the *Next* block
 only once its step is done, after any CI it waits on is green. Since
-2026-12, `/clear` sits in a right-aligned group with an `/exit` button,
-which shows whenever the band does, whether or not a step is offered.
+2026-12, `/clear` sits at the band's right edge. Changed 2026-12: the
+`/exit` button that sat beside it is gone, at the maintainer's request, so
+the band again draws nothing when it has no step, release, or `/clear` to
+offer.
 Since 2026-12, when no step is queued and something is releasable, as
 `relay:go` §4 judges it, the band also offers a release. The band runs
 `gh` itself rather than reading a skill-written flag: DEC-4 keeps

@@ -29,7 +29,7 @@ const releasable = atom({ plugin: 'relay-band', key: 'releasable' } as const, fa
 const wasReleasable = atom({ plugin: 'relay-band', key: 'wasReleasable' } as const, false as WasReleasable)
 const released = atom({ plugin: 'relay-band', key: 'released' } as const, false as Released)
 
-// Chip colors: the step in the theme's accent, /clear and /exit black on white.
+// Chip colors: the step in the theme's accent, /clear black on white.
 const GO = { color: 'inverseText', backgroundColor: 'claude' }
 const PLAIN = { color: '#000000', backgroundColor: '#ffffff' }
 
@@ -347,20 +347,25 @@ export const register: Register = on => {
               </Box>,
             ]
 
-    // On the right, always: /clear after a handoff or a release, which starts
-    // the next conversation whose band then offers relay:go, and /exit.
+    // Nothing to offer: the band draws nothing.
+    if (step.length === 0 && !offersClear) {
+      return next(e)
+    }
+
+    // On the right: /clear after a handoff or a release, which starts the
+    // next conversation whose band then offers relay:go.
     return (
       <Box justifyContent="space-between">
         <Box flexShrink={1}>
           {step.length > 0 && <Text color="claude">⇄ </Text>}
           {step}
         </Box>
-        <Box flexShrink={0} columnGap={1}>
-          <Text>⌫</Text>
-          {offersClear &&
-            chip('relay-clear', '/clear', ' /clear ', PLAIN, run('clear'), { variant: 'secondary', hotkey: 'c' })}
-          {chip('relay-exit', '/exit', ' /exit ', PLAIN, run('exit'), { variant: 'secondary' })}
-        </Box>
+        {offersClear && (
+          <Box flexShrink={0} columnGap={1}>
+            <Text>⌫</Text>
+            {chip('relay-clear', '/clear', ' /clear ', PLAIN, run('clear'), { variant: 'secondary', hotkey: 'c' })}
+          </Box>
+        )}
       </Box>
     )
   })

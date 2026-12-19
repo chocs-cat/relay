@@ -72,8 +72,7 @@ entries under a hand-cut changelog's *Unreleased* heading), the band offers
 conversation or alone after a turn; it checks with `gh`, again for a few
 minutes after a turn while release-please opens its pull request. Once a turn
 has released what the conversation found releasable, the band offers `/clear`
-as it does after a handoff. An `/exit`
-button sits at the right edge whenever the band is shown.
+as it does after a handoff.
 
 ```sh
 claude plugin install relay-band@relay
