@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.15.0](https://github.com/johnfoland/relay/compare/v0.14.0...v0.15.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* hand releases to the repo's release tool and retire relay:release ([#44](https://github.com/johnfoland/relay/issues/44))
+
+### Features
+
+* detect issues from the Roadmap section and stop rewriting it ([#49](https://github.com/johnfoland/relay/issues/49)) ([a0af1a7](https://github.com/johnfoland/relay/commit/a0af1a7fbed05b644fd57196e343cdb7c4035a6a)), refs [#41](https://github.com/johnfoland/relay/issues/41)
+* hand releases to the repo's release tool and retire relay:release ([#44](https://github.com/johnfoland/relay/issues/44)) ([7e56540](https://github.com/johnfoland/relay/commit/7e56540378b909d796818410cba3128e92fc19fa)), refs [#38](https://github.com/johnfoland/relay/issues/38)
+* read the gate from the repo's check command and CI from its workflows ([#51](https://github.com/johnfoland/relay/issues/51)) ([5f3e843](https://github.com/johnfoland/relay/commit/5f3e84336ab7d36c47d5bf7d3c471882f4ab37f5)), refs [#43](https://github.com/johnfoland/relay/issues/43)
+* **setup:** ask only for the repository settings relay needs ([#50](https://github.com/johnfoland/relay/issues/50)) ([51414f5](https://github.com/johnfoland/relay/commit/51414f5b21a230b5aec72018fc3853cea6bf0425)), refs [#42](https://github.com/johnfoland/relay/issues/42)
+* **setup:** keep the baseline Workflow rule and apply it from the relay section ([#47](https://github.com/johnfoland/relay/issues/47)) ([e8c1d13](https://github.com/johnfoland/relay/commit/e8c1d138f464d25a985c6c62b7407e2d3fa61cfc)), refs [#39](https://github.com/johnfoland/relay/issues/39)
+* **setup:** state the chunk-commit exception once in the relay section ([#48](https://github.com/johnfoland/relay/issues/48)) ([d23cea4](https://github.com/johnfoland/relay/commit/d23cea49323fef606f9c2df2cf6c2d17e7e960aa)), refs [#40](https://github.com/johnfoland/relay/issues/40)
+
 ## [0.14.0](https://github.com/johnfoland/relay/compare/v0.13.0...v0.14.0) (2026-12-18)
 
 
