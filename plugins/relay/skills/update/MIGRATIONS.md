@@ -21,6 +21,25 @@ and may name what it **Requires**, what it **Supersedes**, and its **Scope**:
 `local` when it changes the git-ignored files under `.relay/`, which the
 stamp cannot vouch for, so they are checked on every update.
 
+## 9: Unit commits are exempt from commit-message rules, said once
+
+- **Since:** relay 0.15.0
+- **Requires:** 8
+- **Detect:** the `## Relay workflow` section's branches paragraph says unit
+  commits on a chunk branch are exempt from the repository's commit-message
+  rules, and no other section of AGENTS.md narrows a commit-message rule for
+  relay (such as Conventional Commits required for pull request titles only,
+  with a note about chunk branches).
+- **Apply:** relay no longer edits another section's commit-message rule,
+  which another tool may own and update (DEC-16). Put back the rule
+  `relay:setup` narrowed, usually in the *Releases* section: find its
+  original wording in AGENTS.md's history
+  (`git log -p -S "pull request titles" -- AGENTS.md`), and if none turns up,
+  make it cover commit messages again and drop its note about chunk
+  branches. In the
+  `## Relay workflow` section, append to the branches paragraph the sentences
+  from `templates/agents-section.md` that begin "Pull requests squash-merge".
+
 ## 8: The baseline *Workflow* rule stays as written
 
 - **Since:** relay 0.15.0

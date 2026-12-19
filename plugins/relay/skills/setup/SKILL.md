@@ -137,11 +137,10 @@ sections so AGENTS.md never states two rules for the same thing:
   are, such as "One branch and pull request per change": another tool may
   have written them and update them later (DEC-16). The relay section's
   paragraph on branches says how relay applies them.
-- **release-please.** If AGENTS.md requires Conventional Commits for every
-  commit message, narrow it to pull request titles: those become the squash
-  commits release-please reads, while unit commits on a chunk branch keep their
-  relay titles (`P0002-C03-a: …`) and never reach the integration branch on
-  their own.
+- **Commit messages.** Leave a commit-message rule as it is, such as a
+  *Releases* section's Conventional Commits for every commit message: the
+  relay section's branches paragraph exempts unit commits on a chunk branch
+  (DEC-16).
 - **Issues.** If the Roadmap section says work is tracked only in issues,
   refine it: ideas, bugs, and follow-ups are issues; the design and delivery
   plan for anything bigger than one chunk live in a project file, and each

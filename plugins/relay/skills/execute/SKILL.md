@@ -195,8 +195,9 @@ For each remaining unit in the brief, in order:
    (`P0002-C03-a: config loader — schema, defaults, validation`); the body says
    what and why and cites docs, and ends with the line `<gate>: green` (for
    example `make check: green`), stating that step 3 passed on this commit's
-   tree. Otherwise follow the repo's commit-message rules; unit titles keep
-   this form even under release-please, which reads only the squash commit.
+   tree. Otherwise follow the repo's commit-message rules; the title keeps
+   this form whatever they say, as the Relay workflow section's branches
+   paragraph states.
    The changelog line rides in the same commit; the status file never does.
    The body cites doc sections and decision IDs, not the brief or a checklist
    entry. The reviewer checks for the gate line on every unit commit, so write

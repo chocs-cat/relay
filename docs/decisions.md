@@ -280,7 +280,9 @@ because the text changed. `relay:setup` therefore keeps the baseline's branch
 and pull request rule ("One branch and pull request per change") as written,
 and the Relay workflow section says that a chunk, a `relay:quick` change, and
 a planning change are each one change, with their own branch names;
-`relay:update`'s migration 8 undoes the earlier rewrite.
+`relay:update`'s migration 8 undoes the earlier rewrite. Likewise, a
+commit-message rule stays as written, and the Relay workflow section exempts
+unit commits on a chunk branch from it (#40, migration 9).
 
 *Where:* `skills/setup/SKILL.md` §2, `skills/setup/templates/agents-section.md`,
-`skills/update/MIGRATIONS.md` (8).
+`skills/execute/SKILL.md` §2, `skills/update/MIGRATIONS.md` (8, 9).

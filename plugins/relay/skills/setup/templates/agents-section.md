@@ -30,6 +30,12 @@ The *Workflow* section's branch and pull request rules apply to relay's work
 as written: a chunk, a `relay:quick` change, and a planning change (doc fixes,
 decision-log entries) are each one change, on its own branch (`chunk/<id>`,
 `quick/<slug>`, `plan/<slug>`) and pull request into the integration branch.
+Pull requests squash-merge, so the pull request title becomes the one commit
+that reaches the integration branch, and it follows the repository's
+commit-message rules (Conventional Commits, where the *Releases* section asks
+for them). Unit commits on a chunk branch are exempt from those rules: they
+keep relay titles (`P0002-C03-a: …`) and never reach the integration branch
+on their own.
 
 Code reaches the integration branch only through a chunk or quick pull
 request, so every change gets tests and a CI run. The status file is the

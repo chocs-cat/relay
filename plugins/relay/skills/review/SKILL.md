@@ -140,8 +140,9 @@ Then:
    and orphans the row. The same applies to a **rule doc edited without a
    decision entry**. Grep for the claim that changed, not just for the doc's
    name: another doc may still promise the old rule.
-5. **Hygiene:** one commit per unit, the repo's commit-message rules, the
-   chunk branch green, nothing out of scope, no unrelated refactors. Under
+5. **Hygiene:** one commit per unit, the repo's commit-message rules (unit
+   titles excepted, as the Relay workflow section says), the chunk branch
+   green, nothing out of scope, no unrelated refactors. Under
    hand-cut releases, every unit commit that touched a behavior-bearing path
    carries its changelog entry. Under release-please, nothing edited the
    changelog or a version, and the pull request title is a Conventional
