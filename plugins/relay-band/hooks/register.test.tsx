@@ -377,6 +377,26 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await ui.find({ type: 'Button', key: 'relay-release' })).toBeDefined()
   })
 
+  if (surface === 'terminal') {
+    test(`${surface}: Release is drawn in the theme's blue, alone or beside relay:go`, async ($, on) => {
+      const files = pleaseFiles()
+      files[`${ROOT}/.relay/status.md`] = status('—', 'nothing is queued.')
+      const clock = mock.clock(on)
+      session(on, { files, prs: () => [110] })
+
+      await $.session.start({ cwd: ROOT, surface, isInteractive: true })
+      await clock.settle()
+      const ui = await mount($)
+      expect(await ui.find({ type: 'Button', key: 'relay-go' })).toBeDefined()
+      expect((await ui.find({ type: 'Text', text: / ▶ Release / }))?.props.backgroundColor).toBe('ide')
+
+      await finishQuick($, files)
+      await clock.settle()
+      expect(await ui.find({ type: 'Button', key: 'relay-go' })).toBeUndefined()
+      expect((await ui.find({ type: 'Text', text: / ▶ Release / }))?.props.backgroundColor).toBe('ide')
+    })
+  }
+
   test(`${surface}: no Release while a step is queued`, async ($, on) => {
     const files = pleaseFiles()
     const clock = mock.clock(on)
