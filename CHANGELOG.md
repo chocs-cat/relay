@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/johnfoland/relay/compare/v0.17.0...v0.18.0) (2026-12-20)
+
+
+### Features
+
+* **band:** offer relay:update when the repo's relay level is behind ([#61](https://github.com/johnfoland/relay/issues/61)) ([c75e27f](https://github.com/johnfoland/relay/commit/c75e27fc63f35757ffd87fc15ea587a7c71cea0d))
+
 ## [0.17.0](https://github.com/johnfoland/relay/compare/v0.16.0...v0.17.0) (2026-12-19)
 
 
