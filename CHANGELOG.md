@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.1](https://github.com/johnfoland/relay/compare/v0.19.0...v0.19.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **setup:** don't assume AGENTS.md has a Workflow section ([#60](https://github.com/johnfoland/relay/issues/60)) ([4b0baf5](https://github.com/johnfoland/relay/commit/4b0baf5d9d9d2bc14b1847acb487e197bb3c27af))
+
 ## [0.19.0](https://github.com/johnfoland/relay/compare/v0.18.0...v0.19.0) (2026-12-20)
 
 
