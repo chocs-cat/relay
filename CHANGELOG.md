@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0](https://github.com/johnfoland/relay/compare/v0.18.0...v0.19.0) (2026-12-20)
+
+
+### Features
+
+* **band:** draw the relay:update button in the theme's green ([#63](https://github.com/johnfoland/relay/issues/63)) ([bffeb36](https://github.com/johnfoland/relay/commit/bffeb369b9a268cd0b050aadb49a0e8798918900))
+
 ## [0.18.0](https://github.com/johnfoland/relay/compare/v0.17.0...v0.18.0) (2026-12-20)
 
 
