@@ -66,6 +66,10 @@ const RELEASES_AGENTS = `${RELAY_AGENTS}\n## Releases\n\n- Cut with the release 
 const RELEASE_PLEASE = { [`${ROOT}/AGENTS.md`]: RELEASES_AGENTS, [`${ROOT}/release-please-config.json`]: '{}' }
 const HAND_CUT_AGENTS = RELEASES_AGENTS
 
+// relay:update's stamp, at a level no migration has reached yet: current.
+const STAMP = `${ROOT}/.agents/relay.toml`
+const CURRENT = 'stamp = 1\nlevel = 9999\n'
+
 const status = (run: string, why: string) =>
   `# Status\n\n## Next\n\n- **Run:** ${run}\n- **Why:** ${why}\n- **Set by:** \`relay:plan\`, 2026-10-10\n\n## In flight\n\n- **State:** none\n`
 
@@ -227,8 +231,9 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await $.turn.complete(complete(reason))
   }
 
-  const relayFiles = () => ({
+  const relayFiles = (): Record<string, string> => ({
     [`${ROOT}/AGENTS.md`]: RELAY_AGENTS,
+    [STAMP]: CURRENT,
     [`${ROOT}/.relay/status.md`]: status('`relay:execute`', 'P0002-C03 is ready for an executor.'),
   })
 
@@ -542,4 +547,47 @@ for (const surface of ['terminal', 'desktop'] as const) {
       expect(ran).toEqual([])
     })
   }
+
+  test(`${surface}: a stamp behind relay's latest level offers relay:update on the right, and pressing it runs it`, async ($, on) => {
+    const ran: string[] = []
+    session(on, { files: { ...relayFiles(), [STAMP]: 'stamp = 1\nlevel = 1\n' } })
+    on('command.run', (_$, e) => {
+      ran.push(e.command)
+      return {}
+    })
+
+    const ui = await mount($)
+    expect(await ui.find({ type: 'Button', key: 'relay-go' })).toBeDefined()
+    await ui.press({ key: 'relay-update' })
+    expect(ran).toEqual(['relay:update'])
+  })
+
+  test(`${surface}: no stamp offers relay:update, even after a turn that queued nothing`, async ($, on) => {
+    const files = relayFiles()
+    delete files[STAMP]
+    session(on, { files })
+
+    const ui = await mount($)
+    await $.turn.start({ text: 'hi', turnId: 't1' })
+    await $.turn.complete(complete())
+    expect(await ui.find({ type: 'Button', key: 'relay-update' })).toBeDefined()
+  })
+
+  test(`${surface}: no relay:update at the latest level`, async ($, on) => {
+    session(on, { files: relayFiles() })
+
+    expect(await (await mount($)).find({ type: 'Button', key: 'relay-update' })).toBeUndefined()
+  })
+
+  test(`${surface}: no relay:update while a chunk is in flight`, async ($, on) => {
+    const files = relayFiles()
+    delete files[STAMP]
+    files[`${ROOT}/.relay/status.md`] = status('`relay:review`', 'awaiting review.').replace(
+      '**State:** none',
+      '**State:** awaiting review',
+    )
+    session(on, { files })
+
+    expect(await (await mount($)).find({ type: 'Button', key: 'relay-update' })).toBeUndefined()
+  })
 }

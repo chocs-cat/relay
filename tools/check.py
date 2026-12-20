@@ -19,6 +19,9 @@ run it. It needs only the standard library. It checks:
   `stamp: 1`, the plugin's name as `system`, and a `source`; its entries are
   `## <N>: <title>` headings, newest first, numbered without gaps down to
   1; and every entry but a baseline 1 has **Detect** and **Apply** lines;
+- a mod's `RELAY_LEVEL` constant (the band's copy of the latest level, which
+  it compares with a repository's stamp) equals the newest entry in the
+  update skill's MIGRATIONS.md;
 - no plugin file names a pre-plugin skill (`relay-next`, `/relay-execute`, ...),
   except where the setup skill describes the upgrade from them.
 
@@ -38,6 +41,8 @@ TEMPLATE_REF = re.compile(r"`(templates/[^`\s]+)`")
 # The update skill applies what the setup skill's templates hold.
 TEMPLATES_SKILL = "setup"
 MIGRATION_HEADING = re.compile(r"^## (\d+): \S")
+# The band's copy of the update skill's newest migration number.
+RELAY_LEVEL = re.compile(r"^const RELAY_LEVEL = (\d+)$", re.M)
 OLD_NAME = re.compile(r"/relay-[a-z]|\brelay-(?:next|execute|project|release|setup|go|plan|review)\b")
 # The setup skill names the old skills on purpose, to migrate repos off them.
 OLD_NAMES_ALLOWED = {Path("skills/setup/SKILL.md")}
@@ -157,6 +162,20 @@ def check_references(plugin_dir, skills, errors):
                 errors.append(f"{path}:{lineno}: names a pre-plugin skill: {line.strip()}")
 
 
+def check_level(plugin_dirs, errors):
+    newest = None
+    for plugin_dir in plugin_dirs:
+        migrations = plugin_dir / "skills" / "update" / "MIGRATIONS.md"
+        if migrations.is_file():
+            numbers = [int(m.group(1)) for m in map(MIGRATION_HEADING.match, migrations.read_text().splitlines()) if m]
+            newest = max(numbers, default=newest)
+    for plugin_dir in plugin_dirs:
+        for path in sorted((plugin_dir / "hooks").glob("*.tsx")):
+            match = RELAY_LEVEL.search(path.read_text())
+            if match and int(match.group(1)) != newest:
+                errors.append(f"{path}: RELAY_LEVEL is {match.group(1)}, the newest migration is {newest}")
+
+
 def check(root):
     """Return the list of problems found in the repository at root."""
     errors = []
@@ -189,6 +208,7 @@ def check(root):
     # A plugin may name another's skills: relay-band runs relay:go.
     for plugin_dir in checked:
         check_references(plugin_dir, skills, errors)
+    check_level(checked, errors)
     return errors
 
 

@@ -72,7 +72,11 @@ entries under a hand-cut changelog's *Unreleased* heading), the band offers
 conversation or alone after a turn; it checks with `gh`, again for a few
 minutes after a turn while release-please opens its pull request. Once a turn
 has released what the conversation found releasable, the band offers `/clear`
-as it does after a handoff.
+as it does after a handoff. While the repository has relay changes it has not
+reviewed (its `.agents/relay.toml` stamp is missing or below the installed
+relay's latest level) and no chunk is in flight, the band offers
+`↑ relay:update` at its right edge (`u` on the desktop app), which runs
+`relay:update`.
 
 ```sh
 claude plugin install relay-band@relay

@@ -155,6 +155,22 @@ class CheckTest(unittest.TestCase):
         write(self.plugin / "skills/go/SKILL.md", skill("go", "Branch `plan/relay-setup` or `plan/relay-update`."))
         self.assertEqual(check.check(self.root), [])
 
+    def band_level(self, level):
+        write(self.plugin / "skills/update/SKILL.md", skill("update"))
+        write(self.plugin / "skills/update/MIGRATIONS.md",
+              "---\nstamp: 1\nsystem: relay\nsource: https://example.com/relay\n---\n\n" + self.GOOD_ENTRIES)
+        band = self.add_plugin("band")
+        write(band / "hooks/hooks.json", "{}")
+        write(band / "hooks/register.tsx", f"const RELAY_LEVEL = {level}\n")
+
+    def test_band_level_matches_newest_migration(self):
+        self.band_level(2)
+        self.assertEqual(check.check(self.root), [])
+
+    def test_band_level_behind_newest_migration(self):
+        self.band_level(1)
+        self.assertProblem("RELAY_LEVEL is 1, the newest migration is 2")
+
 
 if __name__ == "__main__":
     unittest.main()
