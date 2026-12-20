@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.2](https://github.com/johnfoland/relay/compare/v0.19.1...v0.19.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **band:** draw the Release button in blue wherever it sits ([#66](https://github.com/johnfoland/relay/issues/66)) ([b5e074d](https://github.com/johnfoland/relay/commit/b5e074dd916431a9709aa13bc254beb6284d1873))
+
 ## [0.19.1](https://github.com/johnfoland/relay/compare/v0.19.0...v0.19.1) (2026-12-20)
 
 
