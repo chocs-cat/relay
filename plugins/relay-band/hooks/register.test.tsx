@@ -562,6 +562,15 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(ran).toEqual(['relay:update'])
   })
 
+  if (surface === 'terminal') {
+    test(`${surface}: relay:update is drawn in the theme's green`, async ($, on) => {
+      session(on, { files: { ...relayFiles(), [STAMP]: 'stamp = 1\nlevel = 1\n' } })
+
+      const label = await (await mount($)).find({ type: 'Text', text: /relay:update/ })
+      expect(label?.props.backgroundColor).toBe('success')
+    })
+  }
+
   test(`${surface}: no stamp offers relay:update, even after a turn that queued nothing`, async ($, on) => {
     const files = relayFiles()
     delete files[STAMP]

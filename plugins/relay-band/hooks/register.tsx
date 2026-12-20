@@ -29,8 +29,10 @@ const releasable = atom({ plugin: 'relay-band', key: 'releasable' } as const, fa
 const wasReleasable = atom({ plugin: 'relay-band', key: 'wasReleasable' } as const, false as WasReleasable)
 const released = atom({ plugin: 'relay-band', key: 'released' } as const, false as Released)
 
-// Chip colors: the step in the theme's accent, /clear black on white.
+// Chip colors: the step in the theme's accent, relay:update in the theme's
+// green (as repokit's band draws its own update), /clear black on white.
 const GO = { color: 'inverseText', backgroundColor: 'claude' }
+const GREEN = { color: 'inverseText', backgroundColor: 'success' }
 const PLAIN = { color: '#000000', backgroundColor: '#ffffff' }
 
 // The section's setting that moves the status file, and where it is otherwise.
@@ -400,7 +402,7 @@ export const register: Register = on => {
         {(offersUpdate || offersClear) && (
           <Box flexShrink={0} columnGap={1}>
             {offersUpdate &&
-              chip('relay-update', '/relay:update', ' ↑ relay:update ', PLAIN, run('relay:update'), {
+              chip('relay-update', '/relay:update', ' ↑ relay:update ', GREEN, run('relay:update'), {
                 variant: 'secondary',
                 hotkey: 'u',
               })}
