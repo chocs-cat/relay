@@ -29,9 +29,11 @@ const releasable = atom({ plugin: 'relay-band', key: 'releasable' } as const, fa
 const wasReleasable = atom({ plugin: 'relay-band', key: 'wasReleasable' } as const, false as WasReleasable)
 const released = atom({ plugin: 'relay-band', key: 'released' } as const, false as Released)
 
-// Chip colors: the step in the theme's accent, relay:update in the theme's
-// green (as repokit's band draws its own update), /clear black on white.
+// Chip colors: the step in the theme's accent, Release in the theme's blue
+// wherever it sits, relay:update in the theme's green (as repokit's band draws
+// its own update), /clear black on white.
 const GO = { color: 'inverseText', backgroundColor: 'claude' }
+const BLUE = { color: 'inverseText', backgroundColor: 'ide' }
 const GREEN = { color: 'inverseText', backgroundColor: 'success' }
 const PLAIN = { color: '#000000', backgroundColor: '#ffffff' }
 
@@ -354,7 +356,7 @@ export const register: Register = on => {
       )
 
     const release = (beside: boolean) =>
-      chip('relay-release', '/relay:go release', ' ▶ Release ', beside ? PLAIN : GO, run('relay:go', 'release'), {
+      chip('relay-release', '/relay:go release', ' ▶ Release ', BLUE, run('relay:go', 'release'), {
         variant: beside ? 'secondary' : 'primary',
         hotkey: 'r',
       })
