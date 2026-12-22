@@ -122,6 +122,12 @@ class CheckTest(unittest.TestCase):
         write(self.plugin / "skills/go/SKILL.md", skill("go", "Run `relay:next`."))
         self.assertProblem("relay:next names no skill")
 
+    def test_retired_skill_named_only_in_migrations(self):
+        self.migrations(self.GOOD_ENTRIES.replace("put it there", "replace `relay:release`"))
+        self.assertEqual(check.check(self.root), [])
+        write(self.plugin / "skills/go/SKILL.md", skill("go", "Then run `relay:release`."))
+        self.assertProblem("relay:release names no skill")
+
     def test_missing_template(self):
         write(self.plugin / "skills/plan/SKILL.md", skill("plan", "Copy `templates/gone.md`."))
         self.assertProblem("templates/gone.md, which doesn't exist")
