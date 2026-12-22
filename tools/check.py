@@ -12,7 +12,7 @@ run it. It needs only the standard library. It checks:
   directory (lowercase, digits and hyphens, at most 64 characters) and whose
   `description` is non-empty and at most 1024 characters;
 - every `relay:<skill>` a plugin file mentions names a skill that exists in
-  one of the catalog's plugins;
+  one of the catalog's plugins (a MIGRATIONS.md may also name a retired skill);
 - every `templates/...` path a SKILL.md or MIGRATIONS.md mentions exists in
   that skill or the setup skill, which holds the shared ones;
 - a skill's MIGRATIONS.md (the Stamp convention) has front matter giving
@@ -37,6 +37,8 @@ from pathlib import Path
 SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SKILL_REF = re.compile(r"\brelay:([a-z0-9-]+)")
+# Skills relay no longer has, which migrations name to replace pointers to them.
+RETIRED_SKILLS = {"release"}
 TEMPLATE_REF = re.compile(r"`(templates/[^`\s]+)`")
 # The update skill applies what the setup skill's templates hold.
 TEMPLATES_SKILL = "setup"
@@ -149,9 +151,10 @@ def check_references(plugin_dir, skills, errors):
         if not path.is_file() or path.suffix not in {".md", ".json"}:
             continue
         rel = path.relative_to(plugin_dir)
+        known = skills | RETIRED_SKILLS if path.name == "MIGRATIONS.md" else skills
         for lineno, line in enumerate(path.read_text().splitlines(), 1):
             for ref in SKILL_REF.findall(line):
-                if ref not in skills:
+                if ref not in known:
                     errors.append(f"{path}:{lineno}: relay:{ref} names no skill")
             if rel in OLD_NAMES_ALLOWED:
                 continue

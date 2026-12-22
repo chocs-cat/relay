@@ -24,13 +24,14 @@ Claude format lacks.
 ## DEC-2: Bare skill names under the plugin's namespace (2026-10)
 
 The skills are named `go`, `project`, `quick`, `plan`, `execute`, `review`,
-`release`, `setup`, and `update`. Both agents prefix a plugin's skills with the plugin name, so
+`setup`, and `update`. Both agents prefix a plugin's skills with the plugin name, so
 users type `/relay:go` in Claude Code and `$relay:go` in Codex, and a bare
 `go` cannot collide with another plugin's or a standalone skill of the same
 name (tested in both). Prefixed names (`relay-go`) were ruled out: inside the
 plugin they read `relay:relay-go`, and they only help someone who copies the
 skills out of the plugin, which is not a supported install. The skills refer to
 one another as `relay:<skill>`, which reads correctly in both agents.
+Changed 2026-12: `release` left the list when its stub was removed (DEC-15).
 
 *Where:* README.md, AGENTS.md (Conventions).
 
@@ -266,10 +267,11 @@ disagree with the repo. `relay:release` stays one release as a stub that
 says where releases went, and `relay:update`'s migration 7 replaces pointers
 to it. Keeping relay's own release skill was ruled out: it duplicated, for
 relay repositories only, what a release tool does for every repository.
+Changed 2026-12: the stub is gone, after the releases it was kept for (#45);
+in the plugin, only migration 7 still names `relay:release`.
 
-*Where:* `skills/go/SKILL.md` §4, `skills/release/SKILL.md`,
-`skills/setup/SKILL.md` §1, `skills/update/MIGRATIONS.md` (7),
-`plugins/relay-band/hooks/register.tsx`.
+*Where:* `skills/go/SKILL.md` §4, `skills/setup/SKILL.md` §1,
+`skills/update/MIGRATIONS.md` (7), `plugins/relay-band/hooks/register.tsx`.
 
 ## DEC-16: relay follows the sections other tools wrote (2026-12)
 
