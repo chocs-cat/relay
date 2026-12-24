@@ -53,12 +53,13 @@ the way it is.
   *Releases* describes.
 - CI must pass before a merge; don't bypass a failing required check (no
   `gh pr merge --admin`).
-- CI runs `make check` on one Linux job, and skips it on pull requests that
-  touch only paths the check doesn't read (the `SKIP` pattern in
+- CI runs `make check` on one Linux job, and skips it on pull requests and
+  pushes that touch only paths the check doesn't read (the `SKIP` pattern in
   `.github/workflows/ci.yml`). Change the matrix in `[repokit.ci]` in
   `.agents/repokit.toml`, and keep it small: a job needs a reason there.
 - Keep README.md's skill table and install steps in step with any change to
-  the skills' names or what they do, in the same pull request.
+  the skills' names or what they do, in the same pull request. To write,
+  check or update README.md, use repokit's readme skill (`repokit:readme`).
 
 ## Releases
 
