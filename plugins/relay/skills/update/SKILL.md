@@ -44,11 +44,12 @@ entry it has been reviewed against (`level`), the entries the maintainer put
 off (`deferred`), and those they turned down (`[declined]`, with the reason).
 A repository with no stamp is at level `0`.
 
-The stamp is relay's when its `source` is the one in `MIGRATIONS.md`'s front
-matter, or relay's former address, `https://github.com/johnfoland/relay`
-(DEC-17). With any other `source` it belongs to another system: stop and tell
-the maintainer. Work from a stamp with the former address as from any other,
-and leave its `source` as it is unless migration 14 is applied.
+The stamp is relay's own when its `source` is the `source` in
+`MIGRATIONS.md`'s front matter or one of its `former_sources`, the addresses
+relay was published from before (DEC-17). With any other `source` it belongs
+to another system: stop and tell the maintainer. Work from a stamp with a
+former address as from any other, and leave its `source` as it is unless
+migration 14 is applied.
 
 ## 2. Update to the current relay
 

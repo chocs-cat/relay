@@ -68,6 +68,27 @@ class CheckTest(unittest.TestCase):
         self.migrations(self.GOOD_ENTRIES, front="stamp: 1\nsystem: relay")
         self.assertProblem("has no source")
 
+    def former_sources(self, value):
+        self.migrations(self.GOOD_ENTRIES, front="stamp: 1\nsystem: relay\nsource: https://example.com/relay\n"
+                                                 f"former_sources: {value}")
+
+    def test_migrations_former_sources(self):
+        for value in ("[https://example.com/old]", "[https://example.com/old, https://example.com/older]"):
+            with self.subTest(value):
+                self.former_sources(value)
+                self.assertEqual(check.check(self.root), [])
+
+    def test_migrations_malformed_former_sources(self):
+        for value in ("https://example.com/old", "\n  - https://example.com/old", "[]", "[old]",
+                      "[https://example.com/old https://example.com/older]"):
+            with self.subTest(value):
+                self.former_sources(value)
+                self.assertProblem("isn't a one-line list of addresses")
+
+    def test_migrations_former_sources_with_the_current_source(self):
+        self.former_sources("[https://example.com/old, https://example.com/relay]")
+        self.assertProblem("former_sources lists the current source")
+
     def test_migrations_with_a_gap(self):
         self.migrations(self.GOOD_ENTRIES.replace("## 2:", "## 3:"))
         self.assertProblem("without gaps")

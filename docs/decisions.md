@@ -211,11 +211,11 @@ follow what the sessions did or answer their questions.
 
 ## DEC-13: `relay:update` updates repositories through a stamp and migrations (2026-10)
 
-relay follows the Stamp convention, with one departure (DEC-17): each
-repository it sets up carries a tracked stamp, `.agents/relay.toml`, recording
-the highest entry of the update skill's `MIGRATIONS.md` it has been reviewed
-against and what the maintainer put off or turned down; an update offers only
-the entries after it, each with a **Detect** and an **Apply** line. Migration
+relay follows the Stamp convention: each repository it sets up carries a
+tracked stamp, `.agents/relay.toml`, recording the highest entry of the update
+skill's `MIGRATIONS.md` it has been reviewed against and what the maintainer
+put off or turned down; an update offers only the entries after it, each with
+a **Detect** and an **Apply** line. Migration
 levels are their own numbers, not the plugin's version: most releases change
 how a skill runs and need nothing from repositories. Entries for the
 git-ignored `.relay/` files are `local` and checked on every update, since the
@@ -316,19 +316,22 @@ baseline for repos with nothing was ruled out for the same overlap.
 relay moved from `johnfoland/relay` to `chocs-cat/relay`, and a stamp's
 `source` is the address relay is published from, so the new URL is now the
 `source` in `MIGRATIONS.md` and in the stamp `relay:setup` writes.
-Repositories stamped earlier carry the old one. `relay:update` accepts
-`https://github.com/johnfoland/relay` as its own, with no end date, still
-stops on any other `source`, and offers migration 14 to rewrite the line. This
-departs from the Stamp spec on purpose: its §3.4 says an applying skill must
-stop on a different `source`, and its §4.2 that the stamp's and the migrations
-file's must match. That rule tells two systems with one name apart, and a
-former address of relay's own is not another system; following it to the
-letter would have stopped the update in every repository already stamped.
-Keeping the old URL as a fixed identifier was ruled out: it needed no
-migration and kept to the spec, but every new stamp would name an address
-relay has left. The cost is that a relay older than 0.20.0 stops on a
+Repositories stamped earlier carry the old one. `MIGRATIONS.md` lists it under
+`former_sources`, and `relay:update` accepts a stamp with a listed address as
+its own, with no end date, still stops on any other `source`, and offers
+migration 14 to rewrite the line. This follows the Stamp spec: a stamp belongs
+to a system when it names the system's `source` or one of its
+`former_sources` (§3.4, §4.2), and only a migration changes the `source` of an
+existing one. Stopping on the old address would have stopped the update in
+every repository already stamped. Keeping the old URL as a fixed identifier
+was ruled out: it needed no migration, but every new stamp would name an
+address relay has left. The cost is that a relay older than 0.20.0 stops on a
 rewritten stamp, so migration 14 has the maintainer update relay on every
 machine first, and a repository that puts it off or declines it keeps working.
+Changed 2026-12: this was a departure from the spec, with the old address
+written into the skill, until the spec gained `former_sources` for a system
+that moves (chocs-cat/stamp-spec#12); the address moved to the front matter
+and what `relay:update` accepts stayed the same.
 
-*Where:* `skills/update/SKILL.md` §1, `skills/update/MIGRATIONS.md` (14),
-`skills/setup/templates/relay.toml`.
+*Where:* `skills/update/SKILL.md` §1, `skills/update/MIGRATIONS.md` (front
+matter and 14), `skills/setup/templates/relay.toml`, `tools/check.py`.

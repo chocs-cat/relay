@@ -2,6 +2,7 @@
 stamp: 1
 system: relay
 source: https://github.com/chocs-cat/relay
+former_sources: [https://github.com/johnfoland/relay]
 ---
 
 # relay migrations
