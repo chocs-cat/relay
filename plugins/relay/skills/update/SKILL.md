@@ -42,9 +42,13 @@ how to tell whether a repository has it (**Detect**) and how to apply it
 (**Apply**). The repository's stamp, `.agents/relay.toml`, records the highest
 entry it has been reviewed against (`level`), the entries the maintainer put
 off (`deferred`), and those they turned down (`[declined]`, with the reason).
-A repository with no stamp is at level `0`. If a stamp of that name has a
-different `source`, it belongs to another system: stop and tell the
-maintainer.
+A repository with no stamp is at level `0`.
+
+The stamp is relay's when its `source` is the one in `MIGRATIONS.md`'s front
+matter, or relay's former address, `https://github.com/johnfoland/relay`
+(DEC-17). With any other `source` it belongs to another system: stop and tell
+the maintainer. Work from a stamp with the former address as from any other,
+and leave its `source` as it is unless migration 14 is applied.
 
 ## 2. Update to the current relay
 

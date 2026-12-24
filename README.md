@@ -44,14 +44,14 @@ request.
 **Claude Code:**
 
 ```sh
-claude plugin marketplace add johnfoland/relay
+claude plugin marketplace add chocs-cat/relay
 claude plugin install relay@relay
 ```
 
 **Codex:**
 
 ```sh
-codex plugin marketplace add johnfoland/relay
+codex plugin marketplace add chocs-cat/relay
 codex plugin add relay@relay
 ```
 
