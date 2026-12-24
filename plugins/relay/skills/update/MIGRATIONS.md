@@ -1,7 +1,7 @@
 ---
 stamp: 1
 system: relay
-source: https://github.com/johnfoland/relay
+source: https://github.com/chocs-cat/relay
 ---
 
 # relay migrations
@@ -20,6 +20,21 @@ repository already has it) and an **Apply** line (how to bring it up to it),
 and may name what it **Requires**, what it **Supersedes**, and its **Scope**:
 `local` when it changes the git-ignored files under `.relay/`, which the
 stamp cannot vouch for, so they are checked on every update.
+
+## 14: The stamp names relay's new repository
+
+- **Since:** relay 0.20.0
+- **Detect:** the stamp's `source` is `https://github.com/chocs-cat/relay`,
+  or the repository has no stamp yet (the one this update writes carries it).
+- **Apply:** relay moved from `https://github.com/johnfoland/relay`, and the
+  stamp still names that address. A relay older than 0.20.0 takes the new one
+  for another system's, and its `relay:update` stops. So first ask the
+  maintainer to update relay on every machine, and in every agent, that runs
+  it in this repository; if they can't yet, put this entry off. Then change
+  the stamp's `source` line to `https://github.com/chocs-cat/relay` and
+  nothing else in the file for this entry. A repository that puts this off or
+  declines it keeps working: `relay:update` accepts the former address for
+  good (DEC-17).
 
 ## 13: The relay section does not assume a *Workflow* section exists
 

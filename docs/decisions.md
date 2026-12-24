@@ -211,19 +211,19 @@ follow what the sessions did or answer their questions.
 
 ## DEC-13: `relay:update` updates repositories through a stamp and migrations (2026-10)
 
-relay follows the Stamp convention: each repository it sets up
-carries a tracked stamp, `.agents/relay.toml`, recording the highest entry
-of the update skill's `MIGRATIONS.md` it has been reviewed against and what
-the maintainer put off or turned down; an update offers only the entries
-after it, each with a **Detect** and an **Apply** line. Migration levels are
-their own numbers, not the plugin's version: most releases change how a
-skill runs and need nothing from repositories. Entries for the git-ignored
-`.relay/` files are `local` and checked on every update, since the stamp
-travels with the repository and they do not. Guessing what a repository
-lacks from its files alone, as the update did before, was ruled out: it
-could not tell a change the maintainer declined from one never offered.
-`relay:go` suggests the update when the stamp is behind, as it suggests a
-release, and never runs it. Changed 2026-11: the update moved from a section of
+relay follows the Stamp convention, with one departure (DEC-17): each
+repository it sets up carries a tracked stamp, `.agents/relay.toml`, recording
+the highest entry of the update skill's `MIGRATIONS.md` it has been reviewed
+against and what the maintainer put off or turned down; an update offers only
+the entries after it, each with a **Detect** and an **Apply** line. Migration
+levels are their own numbers, not the plugin's version: most releases change
+how a skill runs and need nothing from repositories. Entries for the
+git-ignored `.relay/` files are `local` and checked on every update, since the
+stamp travels with the repository and they do not. Guessing what a repository
+lacks from its files alone, as the update did before, was ruled out: it could
+not tell a change the maintainer declined from one never offered. `relay:go`
+suggests the update when the stamp is behind, as it suggests a release, and
+never runs it. Changed 2026-11: the update moved from a section of
 `relay:setup` to its own skill, because it recurs through a repository's life,
 `relay:go` was sending set-up repositories to a skill named for first-time
 setup, and Stamp puts the migrations file beside the skill that applies it.
@@ -310,3 +310,25 @@ baseline for repos with nothing was ruled out for the same overlap.
 `skills/setup/templates/agents-section.md`, `skills/setup/templates/AGENTS.md`,
 `skills/execute/SKILL.md` §2, the other skills' *Settings*,
 `skills/update/SKILL.md` §4, `skills/update/MIGRATIONS.md` (8, 9, 10, 11, 12).
+
+## DEC-17: A stamp may name relay's former address (2026-12)
+
+relay moved from `johnfoland/relay` to `chocs-cat/relay`, and a stamp's
+`source` is the address relay is published from, so the new URL is now the
+`source` in `MIGRATIONS.md` and in the stamp `relay:setup` writes.
+Repositories stamped earlier carry the old one. `relay:update` accepts
+`https://github.com/johnfoland/relay` as its own, with no end date, still
+stops on any other `source`, and offers migration 14 to rewrite the line. This
+departs from the Stamp spec on purpose: its §3.4 says an applying skill must
+stop on a different `source`, and its §4.2 that the stamp's and the migrations
+file's must match. That rule tells two systems with one name apart, and a
+former address of relay's own is not another system; following it to the
+letter would have stopped the update in every repository already stamped.
+Keeping the old URL as a fixed identifier was ruled out: it needed no
+migration and kept to the spec, but every new stamp would name an address
+relay has left. The cost is that a relay older than 0.20.0 stops on a
+rewritten stamp, so migration 14 has the maintainer update relay on every
+machine first, and a repository that puts it off or declines it keeps working.
+
+*Where:* `skills/update/SKILL.md` §1, `skills/update/MIGRATIONS.md` (14),
+`skills/setup/templates/relay.toml`.

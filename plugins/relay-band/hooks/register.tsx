@@ -53,7 +53,7 @@ const PENDING_RELEASE = ['gh', 'pr', 'list', '--state', 'open', '--label', 'auto
 // The highest entry in relay:update's MIGRATIONS.md. The band ships beside
 // relay, not inside it, so it cannot read that file: tools/check.py keeps this
 // in step with it.
-const RELAY_LEVEL = 13
+const RELAY_LEVEL = 14
 
 // The repository's stamp, and the level it records it was reviewed against.
 const STAMP = '.agents/relay.toml'
