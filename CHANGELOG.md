@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.20.0](https://github.com/chocs-cat/relay/compare/v0.19.2...v0.20.0) (2026-12-24)
+
+
+### Features
+
+* remove the retired relay:release stub ([#68](https://github.com/chocs-cat/relay/issues/68)) ([13ffdfa](https://github.com/chocs-cat/relay/commit/13ffdfad68d5d86436975be132b093f4b0065568)), refs [#45](https://github.com/chocs-cat/relay/issues/45)
+* **update:** move to chocs-cat/relay and accept stamps from the old address ([#72](https://github.com/chocs-cat/relay/issues/72)) ([e3af70f](https://github.com/chocs-cat/relay/commit/e3af70f923ff02bbcb2afa9c1ab08506f94c82ec)), refs [#71](https://github.com/chocs-cat/relay/issues/71)
+
 ## [0.19.2](https://github.com/johnfoland/relay/compare/v0.19.1...v0.19.2) (2026-12-20)
 
 
