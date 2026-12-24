@@ -16,9 +16,11 @@ run it. It needs only the standard library. It checks:
 - every `templates/...` path a SKILL.md or MIGRATIONS.md mentions exists in
   that skill or the setup skill, which holds the shared ones;
 - a skill's MIGRATIONS.md (the Stamp convention) has front matter giving
-  `stamp: 1`, the plugin's name as `system`, and a `source`; its entries are
-  `## <N>: <title>` headings, newest first, numbered without gaps down to
-  1; and every entry but a baseline 1 has **Detect** and **Apply** lines;
+  `stamp: 1`, the plugin's name as `system`, and a `source`; its optional
+  `former_sources` is a one-line flow list (`[<url>, <url>]`) of addresses
+  other than `source`; its entries are `## <N>: <title>` headings, newest
+  first, numbered without gaps down to 1; and every entry but a baseline 1
+  has **Detect** and **Apply** lines;
 - a mod's `RELAY_LEVEL` constant (the band's copy of the latest level, which
   it compares with a repository's stamp) equals the newest entry in the
   update skill's MIGRATIONS.md;
@@ -43,6 +45,7 @@ TEMPLATE_REF = re.compile(r"`(templates/[^`\s]+)`")
 # The update skill applies what the setup skill's templates hold.
 TEMPLATES_SKILL = "setup"
 MIGRATION_HEADING = re.compile(r"^## (\d+): \S")
+ADDRESS = re.compile(r"https?://[^\s,\[\]'\"]+")
 # The band's copy of the update skill's newest migration number.
 RELAY_LEVEL = re.compile(r"^const RELAY_LEVEL = (\d+)$", re.M)
 OLD_NAME = re.compile(r"/relay-[a-z]|\brelay-(?:next|execute|project|release|setup|go|plan|review)\b")
@@ -75,6 +78,15 @@ def load_json(path, errors):
         return None
 
 
+def check_former_sources(path, fields, errors):
+    value = fields["former_sources"]
+    addresses = [a.strip() for a in value[1:-1].split(",")]
+    if not (value.startswith("[") and value.endswith("]") and all(map(ADDRESS.fullmatch, addresses))):
+        errors.append(f"{path}: former_sources {value!r} isn't a one-line list of addresses, [<url>, <url>]")
+    elif fields.get("source") in addresses:
+        errors.append(f"{path}: former_sources lists the current source")
+
+
 def check_migrations(path, plugin_name, errors):
     text = path.read_text()
     fields = frontmatter(text)
@@ -87,6 +99,8 @@ def check_migrations(path, plugin_name, errors):
         errors.append(f"{path}: system {fields.get('system')!r} isn't the plugin's name {plugin_name!r}")
     if not fields.get("source"):
         errors.append(f"{path}: front matter has no source")
+    if "former_sources" in fields:
+        check_former_sources(path, fields, errors)
     entries = []
     for line in text.splitlines():
         if line.startswith("## "):
