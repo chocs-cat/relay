@@ -29,7 +29,7 @@ jobs:
           # Paths nothing in `make check` reads, as an extended regex: a pull
           # request or push that touches only these skips `check`. Never list this
           # workflow; a change to it must run.
-          SKIP: '^(docs/|[^/]+\.md$|LICENSE$|\.gitignore$|\.agents/repokit\.toml$|\.github/dependabot\.yml$|\.github/workflows/(pr-title|release)\.yml$|release-please-config\.json$)'
+          SKIP: '^(docs/|[^/]+\.md$|LICENSE$|\.gitignore$|\.github/dependabot\.yml$|\.github/workflows/(pr-title|release)\.yml$|release-please-config\.json$)'
         run: |
           # Both sides of a rename count, so moving code into docs/ still runs.
           if [ -n "$PR" ]; then
@@ -62,6 +62,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # `make check` runs stamp-check through uvx.
+      - uses: astral-sh/setup-uv@v10.4.2
       # Claude Code's own manifest validator; `make check` runs it when
       # `claude` is on PATH. It needs no login to validate.
       - run: npm install --global @anthropic-ai/claude-code

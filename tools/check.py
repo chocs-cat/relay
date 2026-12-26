@@ -15,19 +15,16 @@ run it. It needs only the standard library. It checks:
   one of the catalog's plugins (a MIGRATIONS.md may also name a retired skill);
 - every `templates/...` path a SKILL.md or MIGRATIONS.md mentions exists in
   that skill or the setup skill, which holds the shared ones;
-- a skill's MIGRATIONS.md (the Stamp convention) has front matter giving
-  `stamp: 1`, the plugin's name as `system`, and a `source`; its optional
-  `former_sources` is a one-line flow list (`[<url>, <url>]`) of addresses
-  other than `source`; its entries are `## <N>: <title>` headings, newest
-  first, numbered without gaps down to 1; and every entry but a baseline 1
-  has **Detect** and **Apply** lines;
+- a skill's MIGRATIONS.md gives the plugin's name as its `system`;
 - a mod's `RELAY_LEVEL` constant (the band's copy of the latest level, which
   it compares with a repository's stamp) equals the newest entry in the
   update skill's MIGRATIONS.md;
 - no plugin file names a pre-plugin skill (`relay-next`, `/relay-execute`, ...),
   except where the setup skill describes the upgrade from them.
 
-It does not check the skills' prose, nor how either agent loads the plugin:
+It does not check the skills' prose, the rest of the Stamp convention
+(`stamp-check`, which `make check` also runs, covers the migrations file and the
+stamps in `.agents/`), nor how either agent loads the plugin:
 `claude plugin validate` covers Claude Code's view of the manifests.
 """
 
@@ -45,7 +42,6 @@ TEMPLATE_REF = re.compile(r"`(templates/[^`\s]+)`")
 # The update skill applies what the setup skill's templates hold.
 TEMPLATES_SKILL = "setup"
 MIGRATION_HEADING = re.compile(r"^## (\d+): \S")
-ADDRESS = re.compile(r"https?://[^\s,\[\]'\"]+")
 # The band's copy of the update skill's newest migration number.
 RELAY_LEVEL = re.compile(r"^const RELAY_LEVEL = (\d+)$", re.M)
 OLD_NAME = re.compile(r"/relay-[a-z]|\brelay-(?:next|execute|project|release|setup|go|plan|review)\b")
@@ -78,48 +74,10 @@ def load_json(path, errors):
         return None
 
 
-def check_former_sources(path, fields, errors):
-    value = fields["former_sources"]
-    addresses = [a.strip() for a in value[1:-1].split(",")]
-    if not (value.startswith("[") and value.endswith("]") and all(map(ADDRESS.fullmatch, addresses))):
-        errors.append(f"{path}: former_sources {value!r} isn't a one-line list of addresses, [<url>, <url>]")
-    elif fields.get("source") in addresses:
-        errors.append(f"{path}: former_sources lists the current source")
-
-
-def check_migrations(path, plugin_name, errors):
-    text = path.read_text()
-    fields = frontmatter(text)
-    if fields is None:
-        errors.append(f"{path}: no front matter")
-        return
-    if fields.get("stamp") != "1":
-        errors.append(f"{path}: front matter needs stamp: 1")
-    if fields.get("system") != plugin_name:
-        errors.append(f"{path}: system {fields.get('system')!r} isn't the plugin's name {plugin_name!r}")
-    if not fields.get("source"):
-        errors.append(f"{path}: front matter has no source")
-    if "former_sources" in fields:
-        check_former_sources(path, fields, errors)
-    entries = []
-    for line in text.splitlines():
-        if line.startswith("## "):
-            match = MIGRATION_HEADING.match(line)
-            if not match:
-                errors.append(f"{path}: {line!r} isn't a '## <N>: <title>' heading")
-                continue
-            entries.append([int(match.group(1)), ""])
-        elif entries:
-            entries[-1][1] += line + "\n"
-    numbers = [n for n, _ in entries]
-    if numbers != list(range(len(numbers), 0, -1)):
-        errors.append(f"{path}: entries are {numbers}, not newest first down to 1 without gaps")
-    for number, body in entries:
-        if number == 1 and "- **" not in body:
-            continue
-        for field in ("Detect", "Apply"):
-            if f"- **{field}:**" not in body:
-                errors.append(f"{path}: migration {number} has no **{field}:** line")
+def check_system(path, plugin_name, errors):
+    system = (frontmatter(path.read_text()) or {}).get("system")
+    if system != plugin_name:
+        errors.append(f"{path}: system {system!r} isn't the plugin's name {plugin_name!r}")
 
 
 def check_skills(plugin_dir, errors, plugin_name=None):
@@ -151,7 +109,7 @@ def check_skills(plugin_dir, errors, plugin_name=None):
             errors.append(f"{skill_md}: description is {len(description)} characters, over 1024")
         migrations = skill / "MIGRATIONS.md"
         if migrations.is_file():
-            check_migrations(migrations, plugin_name or plugin_dir.name, errors)
+            check_system(migrations, plugin_name or plugin_dir.name, errors)
             text += migrations.read_text()
         for ref in TEMPLATE_REF.findall(text):
             if not (skill / ref).exists() and not (skills_dir / TEMPLATES_SKILL / ref).exists():

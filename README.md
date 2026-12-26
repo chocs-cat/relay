@@ -123,8 +123,10 @@ section means hand-cut releases from the changelog. Any release tool will do;
 ## Development
 
 `make check` runs everything CI runs: `tools/check.py` (manifests, skill
-frontmatter, cross-references between skills), its tests, and
-`claude plugin validate` when Claude Code is installed. To try a change
+frontmatter, cross-references between skills), its tests,
+[`stamp-check`](https://github.com/chocs-cat/stamp-spec) (the migrations file and
+the stamps in `.agents/`), and `claude plugin validate` when Claude Code is
+installed. It needs [uv](https://docs.astral.sh/uv/). To try a change
 without installing it, start Claude Code with `claude --plugin-dir plugins/relay`
 (add `--plugin-dir plugins/relay-band` for the band). `make check` also runs the
 band's tests with `claude plugin test`.

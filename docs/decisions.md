@@ -334,4 +334,4 @@ that moves (chocs-cat/stamp-spec#12); the address moved to the front matter
 and what `relay:update` accepts stayed the same.
 
 *Where:* `skills/update/SKILL.md` §1, `skills/update/MIGRATIONS.md` (front
-matter and 14), `skills/setup/templates/relay.toml`, `tools/check.py`.
+matter and 14), `skills/setup/templates/relay.toml`.

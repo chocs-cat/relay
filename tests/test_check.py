@@ -64,47 +64,6 @@ class CheckTest(unittest.TestCase):
         self.migrations(self.GOOD_ENTRIES, front="stamp: 1\nsystem: other\nsource: x")
         self.assertProblem("isn't the plugin's name")
 
-    def test_migrations_without_source(self):
-        self.migrations(self.GOOD_ENTRIES, front="stamp: 1\nsystem: relay")
-        self.assertProblem("has no source")
-
-    def former_sources(self, value):
-        self.migrations(self.GOOD_ENTRIES, front="stamp: 1\nsystem: relay\nsource: https://example.com/relay\n"
-                                                 f"former_sources: {value}")
-
-    def test_migrations_former_sources(self):
-        for value in ("[https://example.com/old]", "[https://example.com/old, https://example.com/older]"):
-            with self.subTest(value):
-                self.former_sources(value)
-                self.assertEqual(check.check(self.root), [])
-
-    def test_migrations_malformed_former_sources(self):
-        for value in ("https://example.com/old", "\n  - https://example.com/old", "[]", "[old]",
-                      "[https://example.com/old https://example.com/older]"):
-            with self.subTest(value):
-                self.former_sources(value)
-                self.assertProblem("isn't a one-line list of addresses")
-
-    def test_migrations_former_sources_with_the_current_source(self):
-        self.former_sources("[https://example.com/old, https://example.com/relay]")
-        self.assertProblem("former_sources lists the current source")
-
-    def test_migrations_with_a_gap(self):
-        self.migrations(self.GOOD_ENTRIES.replace("## 2:", "## 3:"))
-        self.assertProblem("without gaps")
-
-    def test_migrations_oldest_first(self):
-        self.migrations("## 1: Baseline\n\nNothing.\n\n## 2: A change\n\n- **Detect:** x\n- **Apply:** y\n")
-        self.assertProblem("without gaps")
-
-    def test_migration_without_apply(self):
-        self.migrations(self.GOOD_ENTRIES.replace("- **Apply:** put it there.\n", ""))
-        self.assertProblem("migration 2 has no **Apply:** line")
-
-    def test_migrations_bad_heading(self):
-        self.migrations("## Version 2\n\n" + self.GOOD_ENTRIES)
-        self.assertProblem("isn't a '## <N>: <title>' heading")
-
     def test_migrations_missing_template(self):
         self.migrations(self.GOOD_ENTRIES.replace("put it there", "copy `templates/nope.md`"))
         self.assertProblem("templates/nope.md")

@@ -35,9 +35,9 @@ the way it is.
 
 ## Commands
 
-- `make check`: everything CI checks (`tools/check.py`, its tests, and
-  `claude plugin validate` when `claude` is on PATH). Run it before every
-  push.
+- `make check`: everything CI checks (`tools/check.py`, its tests, stamp-spec's
+  `stamp-check` at the release the `Makefile` pins, and `claude plugin
+  validate` when `claude` is on PATH). It needs uv. Run it before every push.
 - `claude --plugin-dir plugins/relay`: a Claude Code session with your working
   copy of the plugin loaded instead of the installed one; add
   `--plugin-dir plugins/relay-band` for the band. An interactive session that
