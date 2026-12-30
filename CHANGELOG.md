@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.21.0](https://github.com/chocs-cat/relay/compare/v0.20.0...v0.21.0) (2026-12-30)
+
+
+### Features
+
+* **execute:** rely on CI's gate run when opening a chunk ([#82](https://github.com/chocs-cat/relay/issues/82)) ([d29a22d](https://github.com/chocs-cat/relay/commit/d29a22daa4ec0671b7260d2dc76ee8a2e479799e)), refs [#81](https://github.com/chocs-cat/relay/issues/81)
+* run the full gate once per change, not before every unit commit ([#79](https://github.com/chocs-cat/relay/issues/79)) ([2196768](https://github.com/chocs-cat/relay/commit/21967687416e519bd62551c4b253961e1b5b5186)), refs [#78](https://github.com/chocs-cat/relay/issues/78)
+
 ## [0.20.0](https://github.com/chocs-cat/relay/compare/v0.19.2...v0.20.0) (2026-12-24)
 
 
