@@ -178,9 +178,11 @@ tests. Changed 2026-12: the gate runs once, on the finished change or rework,
 instead of before every unit commit, because with a slow suite those runs took
 most of a chunk's time; a unit commit needs its related tests and the linters,
 and review reruns the gate only when neither it nor CI has passed on the code
-under review. The cost is that a break in unrelated code shows up at the end
-of a chunk instead of at the unit that caused it (#78). These are defaults: a
-repo's own policy on checks comes first (DEC-16).
+under review. Opening a chunk likewise relies on CI when it passed the gate on
+the commit the chunk branches from (#81). The cost is that a break in
+unrelated code shows up at the end of a chunk instead of at the unit that
+caused it (#78). These are defaults: a repo's own policy on checks comes first
+(DEC-16).
 
 *Where:* `skills/execute/SKILL.md` §2, `skills/review/SKILL.md` §A,
 `skills/quick/SKILL.md` §2.
