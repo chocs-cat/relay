@@ -1,6 +1,6 @@
 ---
 name: execute
-description: Build the chunk in flight as the relay workflow's executor. With no argument it finds the chunk named in the repo's local status file (.relay/status.md by default); with an ID it runs that chunk's brief (.relay/chunks/<ID>.md). Opens the chunk branch and a draft pull request, reads the brief's kickoff notes and the review-checklist entries they name, builds each unit with tests at its boundaries, runs the repo's gate, adds changelog entries where the repo keeps them, commits and pushes per unit, asks the maintainer about any contract the docs leave open, writes the report into the chunk file and the pull request body, marks the pull request ready, and hands off to review. Use in a repo whose AGENTS.md has a "Relay workflow" section, for "relay:execute", "relay:execute P0002-C03", "execute the next chunk", "pick up the executor work", or "resume the chunk".
+description: Build the chunk in flight as the relay workflow's executor. With no argument it finds the chunk named in the repo's local status file (.relay/status.md by default); with an ID it runs that chunk's brief (.relay/chunks/<ID>.md). Opens the chunk branch and a draft pull request, reads the brief's kickoff notes and the review-checklist entries they name, builds each unit with tests at its boundaries, runs the related tests and linters per unit and the repo's gate on the finished change, adds changelog entries where the repo keeps them, commits and pushes per unit, asks the maintainer about any contract the docs leave open, writes the report into the chunk file and the pull request body, marks the pull request ready, and hands off to review. Use in a repo whose AGENTS.md has a "Relay workflow" section, for "relay:execute", "relay:execute P0002-C03", "execute the next chunk", "pick up the executor work", or "resume the chunk".
 ---
 
 # Execute a chunk
@@ -21,8 +21,20 @@ written by `relay:setup`. If there is none, stop and suggest running
   merge.
 - `<gate>` is the command AGENTS.md's *Commands* section gives for running
   every check (for example `make check`); the **Gate** setting points
-  there, and names an interim command only while *Commands* gives none. It must pass before every unit
-  commit. **Gate budget** is the time it should stay under.
+  there, and names an interim command only while *Commands* gives none.
+  **Gate budget** is the time it should stay under.
+- **When checks run** is the repo's policy: follow what AGENTS.md says,
+  in whichever section, about which checks each kind of change needs. Where
+  it does not say:
+  - **Each unit commit but the last** needs the **unit checks**: the tests
+    related to the unit, and the linters. Its last line is
+    `unit checks: green`.
+  - **The finished change** needs `<gate>`, once, before the pull request is
+    marked ready. It runs on the last unit's tree, and that commit's last line
+    is `<gate>: green` (for example `make check: green`). A finished rework
+    needs the same.
+  - **A change to docs or instructions only** needs neither, unless a check
+    reads those files. Its last line is `checks: none (docs only)`.
 - The release system is detected, not set: a `release-please-config.json`
   at the root means release-please; otherwise a `## Releases` section in
   AGENTS.md means hand-cut releases; otherwise none. The *Releases* section
@@ -102,8 +114,10 @@ a value; the pull request number carries `(draft)` or `(ready)`.
     whose verdict is **rework**. Every unit is committed; the review's
     findings marked **blocking** are your whole work list, each naming its
     fix. Fix them on the same branch as one commit `<ID>-rework: <what>` (one
-    per finding if they are independent), with the gate, a test that pins each
-    fix, the gate line, and the changelog rule as for any unit. Append
+    per finding if they are independent), with a test that pins each fix and
+    the changelog rule as for any unit. The gate runs once, on the finished
+    rework, and the last commit carries its line; any commit before it takes
+    the unit checks and theirs. Append
     `### Rework` to the `## Report` and to the pull request body (date, commit
     SHAs, one line per finding on what changed), set `State` to
     `awaiting review`, and hand off exactly as in §5. The review then repeats
@@ -138,8 +152,8 @@ pull request exists yet:
    chunk file: it is not in the repository. Set the status file's
    `Pull request` to `#NN (draft)`. Unit work may now begin. If the repo's CI
    skips drafts (its workflows' `pull_request` types or a `draft` condition
-   say so), your local gate is the only check until you mark the pull
-   request ready, so never skip it.
+   say so), your local checks are the only ones until you mark the pull
+   request ready, so never skip them.
 
 The pipeline state is now visible to anyone who looks. The `chunk/<id>` branch
 carries `<integration>`'s tree until unit `a` changes something: do not re-run
@@ -161,9 +175,9 @@ the gate before then.
    `<integration>` has a tree the gate already passed, so do not re-run it
    before your first change. If you are **resuming**, the branch may be behind
    `<integration>`. Merge `<integration>` into it only if the branch would not
-   otherwise pass CI, and run the gate after that merge. Never rebase: a chunk
-   branch's history is never rewritten, so its `git log` stays the complete
-   record the reviewer reads.
+   otherwise pass CI, and run the unit checks after that merge. Never
+   rebase: a chunk branch's history is never rewritten, so its `git log`
+   stays the complete record the reviewer reads.
 4. Note the brief's **Out of scope** list. You will not touch those.
 
 ## 2. Build, one unit at a time
@@ -182,13 +196,16 @@ For each remaining unit in the brief, in order:
    Fixed sleeps are how timing tests turn flaky.
 3. While the unit is coming together, check it with the narrowest thing that
    answers the question in front of you: a single test, one package's tests,
-   one linter, one build. The gate is the gate, not the probe; a half-built
-   unit cannot inform most of what it runs. Run it once the unit is built, and
-   it must pass before you commit. Never narrow the gate itself: when CI does
-   not run on drafts, this run is the only thing standing behind the commit's
-   gate line. If the unit pushes the gate past **Gate budget**, make the new
-   tests cheaper (fewer cases, no real waits) before you commit; if you
-   cannot, say so in the report.
+   one linter, one build. Once the unit is built, run what the policy in
+   *Settings* asks of its commit, and it must pass before you commit: by
+   default the unit checks, and for the last unit the gate instead. The
+   related tests are those of the code the unit touches and of what calls it;
+   when you cannot tell which those are, run more rather than fewer. Never
+   narrow the gate itself: when it runs, it runs whole. A break it finds in an
+   earlier unit's work is fixed in the last unit's commit, and the body says
+   so. If the chunk pushes the gate past **Gate budget**, make the new tests
+   cheaper (fewer cases, no real waits) before you commit; if you cannot, say
+   so in the report.
 4. **Hand-cut releases:** if the unit touched a behavior-bearing path the
    *Releases* section lists, add a `- …` line under `## [Unreleased]` in the
    changelog describing the behavior change for its readers, not the chunk
@@ -197,20 +214,20 @@ For each remaining unit in the brief, in order:
    version; the pull request title carries the change (§5).
 5. Commit. The title comes from the unit
    (`P0002-C03-a: config loader — schema, defaults, validation`); the body says
-   what and why and cites docs, and ends with the line `<gate>: green` (for
-   example `make check: green`), stating that step 3 passed on this commit's
-   tree. Otherwise follow the repo's commit-message rules; the title keeps
+   what and why and cites docs, and ends with the line for the checks step 3
+   ran on this commit's tree (`unit checks: green`, or `<gate>: green`).
+   Otherwise follow the repo's commit-message rules; the title keeps
    this form whatever they say, as the Relay workflow section's branches
    paragraph states.
    The changelog line rides in the same commit; the status file never does.
    The body cites doc sections and decision IDs, not the brief or a checklist
-   entry. The reviewer checks for the gate line on every unit commit, so write
-   it only when it is true.
+   entry. The reviewer looks for that line on every unit commit, so write it
+   only when it is true, and never the gate's for a narrower run.
 6. Push the branch, record the SHA for the report, and update
    `Units committed` in the status file (e.g. `a, b`). A unit landed on top of
    a red predecessor is a violation even once the branch is green again, and
    because the branch's history is never rewritten it cannot be tidied away
-   afterwards. If the gate or CI goes red after a push (a flake that passed
+   afterwards. If a check or CI goes red after a push (a flake that passed
    once), the fix is the next commit, on its own, before any further unit
    work.
 
@@ -253,7 +270,10 @@ For each remaining unit in the brief, in order:
 
 ## 5. Report and hand off
 
-Run the full verification the brief requires. Append the report below to the
+Run any verification the brief requires beyond the gate. The gate has already
+passed on the last unit's tree, so do not run it again; run it now only if
+that commit has no gate line where the policy asks for one, or the code has
+changed since, and say so in the report. Append the report below to the
 chunk file (if an earlier session left a `## Partial report`, replace it).
 Neither the report nor the status file is committed. Then, in order:
 
@@ -288,7 +308,8 @@ Neither the report nor the status file is committed. Then, in order:
    flake, with the failing test and the run id, under the report's *Notes*. A
    flake in a test this chunk wrote is fixed now, by removing its dependence
    on timing, not by loosening a timeout. A second red is fixed as its own
-   commit, said so under *Notes* (in the chunk file and the pull request
+   commit, with the unit checks when CI runs the gate and the gate when it
+   does not, said so under *Notes* (in the chunk file and the pull request
    body), and waited on again.
 5. Only now, with the head green, set the **Next** block to `relay:review`,
    its Why naming the chunk and its pull request. A queued step says this

@@ -84,8 +84,13 @@ the code site and in the doc that carries the rule.
   from `<integration>` by a merge-commit release pull request>.
 - **Gate:** the command AGENTS.md's *Commands* section gives for running
   every check<, until it has one: `<closest command>`, which runs <what it
-  runs>>. It passes before every unit commit and push.
-- **Gate budget:** <N minutes | none>. A change that pushes the gate past it
+  runs>>. It runs when this file says checks run. Where nothing here says,
+  it passes once on the finished change, before the pull request is marked
+  ready; each earlier unit commit needs the tests related to it and the
+  linters; and a change to docs or instructions only needs neither, unless a
+  check reads those files.
+- **Gate budget:** <N minutes | none | the one this file's rules on checks
+  give>. A change that pushes the gate past it
   makes its tests cheaper first.
 - **Risky changes:** stored data, job handling, anything that could interrupt
   or lose work in progress, security, and release machinery<, plus

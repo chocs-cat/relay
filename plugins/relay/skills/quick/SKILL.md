@@ -21,8 +21,11 @@ written by `relay:setup`. If there is none, stop and suggest running
 - `<integration>` is the **Integration branch**, where the pull request merges.
 - `<gate>` is the command AGENTS.md's *Commands* section gives for running
   every check; the **Gate** setting points there, and names an interim
-  command only while *Commands* gives none. It must pass before every commit;
-  **Gate budget** is the time it should stay under.
+  command only while *Commands* gives none. When it runs is the repo's
+  policy, wherever AGENTS.md states it; by default it passes once,
+  before the commit, and a change to docs or instructions only skips it
+  unless a check reads those files. **Gate budget** is the time it should
+  stay under.
 - **Risky changes** lists what this repo counts as risky, on top of the
   defaults in §1.
 - The release system is detected, not set: a `release-please-config.json`
@@ -92,11 +95,11 @@ When in doubt, it is risky. Say which, and why, before you build.
    user-facing. For a bug fix, one test that fails without the fix is usually
    enough. Do not pin wording, layout, or each branch of a helper. No fixed
    sleeps: wait on the condition, or drive a fake clock.
-3. Run the gate; it must pass before you commit. If it now runs over **Gate
-   budget**, find out why before you push.
+3. Run the checks that policy asks for, by default the gate; they must pass
+   before you commit. If the gate now runs over **Gate budget**, find out why before you push.
 4. Commit with the repo's commit-message rules and a body ending
-   `<gate>: green`. **Hand-cut releases:** a behavior-bearing change adds its
-   `[Unreleased]` line in the same commit. **release-please:** never edit the
+   `<gate>: green`, or naming what ran instead. **Hand-cut releases:** a
+   behavior-bearing change adds its `[Unreleased]` line in the same commit. **release-please:** never edit the
    changelog or a version.
 
 ## 3. Open the pull request and land it
