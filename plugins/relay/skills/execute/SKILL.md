@@ -134,13 +134,18 @@ When the state is `ready for an executor` and no `chunk/<id>` branch or open
 pull request exists yet:
 
 1. Set up anything the **Environment** setting asks for.
-   `git checkout <integration> && git pull --ff-only`. The gate must pass
-   here; if it does not, stop and report it: that is a finding for the
-   planner, not your bug to fix. Also look at the most recent CI result for
-   `<integration>` (its latest run, or the last merged pull request's checks
-   if no workflow in `.github/workflows/` runs on pushes there). A CI
-   failure the gate does not reproduce locally, such as a race, is inherited by your branch: name it in the pull
-   request before your first unit rather than discovering it on your own CI.
+   `git checkout <integration> && git pull --ff-only`, then look at the most
+   recent CI result for `<integration>` (its latest run, or the last merged
+   pull request's checks if no workflow in `.github/workflows/` runs on
+   pushes there). The gate must have passed on the commit you branch from.
+   When CI ran it on that exact commit and it passed, that is enough: do not
+   run it again. Otherwise run it here: CI failed or has not finished, does
+   not run the gate, ran on another commit, or skipped the job, which can
+   still show as a success. If the gate fails, stop and report it: that is a
+   finding for the planner, not your bug to fix. A CI failure the gate does
+   not reproduce locally, such as a race, is inherited by your branch: name it
+   in the pull request before your first unit rather than discovering it on
+   your own CI.
 2. Create `chunk/<lowercase-id>` from `<integration>` (`P0002-C03` →
    `chunk/p0002-c03`). A pull request needs a commit to open, so make an empty
    one (`git commit --allow-empty -m "<ID>: open chunk"`) and push the branch.
