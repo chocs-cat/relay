@@ -37,7 +37,8 @@ the way it is.
 
 - `make check`: everything CI checks (`tools/check.py`, its tests, stamp-spec's
   `stamp-check` at the release the `Makefile` pins, and `claude plugin
-  validate` when `claude` is on PATH). It needs uv. Run it before every push.
+  validate` when `claude` is on PATH). It needs uv. The
+  *Relay workflow* section's **Gate** line says when to run it.
 - `claude --plugin-dir plugins/relay`: a Claude Code session with your working
   copy of the plugin loaded instead of the installed one; add
   `--plugin-dir plugins/relay-band` for the band. An interactive session that
@@ -172,7 +173,11 @@ the code site and in the doc that carries the rule.
   squash-merge here.
 - **Release branch:** same as the integration branch.
 - **Gate:** the command AGENTS.md's *Commands* section gives for running
-  every check (`make check`). It passes before every unit commit and push.
+  every check (`make check`). It runs when this file says checks run. Where nothing here says,
+  it passes once on the finished change, before the pull request is marked
+  ready; each earlier unit commit needs the tests related to it and the
+  linters; and a change to docs or instructions only needs neither, unless a
+  check reads those files.
 - **Gate budget:** 1 minute. A change that pushes the gate past it makes its
   tests cheaper first.
 - **Risky changes:** stored data, job handling, anything that could interrupt
