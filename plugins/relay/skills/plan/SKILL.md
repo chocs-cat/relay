@@ -27,8 +27,10 @@ written by `relay:setup`. If there is none, stop and suggest running
   requests merge.
 - `<gate>` is the command AGENTS.md's *Commands* section gives for running
   every check; the **Gate** setting points there, and names an interim
-  command only while *Commands* gives none. It must pass before every unit
-  commit.
+  command only while *Commands* gives none. When it runs is the repo's
+  policy, wherever AGENTS.md states it; by default, once on the finished
+  chunk, with the related tests and the linters before each earlier unit
+  commit. A brief does not restate or change that.
 - **Authority** lists the docs that define the product's behavior, in order.
   You cite them by section.
 - The release system is detected, not set: a `release-please-config.json`

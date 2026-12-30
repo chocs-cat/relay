@@ -174,7 +174,13 @@ flaky test forty times, runs mutation checks, or proves the old code fails
 the new tests by default: a flaky test is a finding to fix by waiting on a
 condition. The earlier "plus what a careful engineer adds" rule produced one
 repository's 6,000 tests, an eight-minute gate, and a run of flaky timing
-tests.
+tests. Changed 2026-12: the gate runs once, on the finished change or rework,
+instead of before every unit commit, because with a slow suite those runs took
+most of a chunk's time; a unit commit needs its related tests and the linters,
+and review reruns the gate only when neither it nor CI has passed on the code
+under review. The cost is that a break in unrelated code shows up at the end
+of a chunk instead of at the unit that caused it (#78). These are defaults: a
+repo's own policy on checks comes first (DEC-16).
 
 *Where:* `skills/execute/SKILL.md` §2, `skills/review/SKILL.md` §A,
 `skills/quick/SKILL.md` §2.
@@ -305,11 +311,17 @@ section, the CLAUDE.md import, and the log) and reports the missing project
 description, *Commands*, and *Workflow* instead of writing them, since a
 repo-setup or instructions tool may write them later (#52). A minimal
 baseline for repos with nothing was ruled out for the same overlap.
+When checks run follows it as well: which checks a commit, a finished change,
+or a docs change needs, and the time budget, are the repo's policy, since they
+apply to sessions that don't use relay too. The skills follow it wherever
+AGENTS.md states it, whoever wrote it, and relay supplies only defaults for
+what it leaves out (DEC-10; #78, migration 15).
 
 *Where:* `skills/setup/SKILL.md` §0, §1, §2, §4, §5, and §7,
 `skills/setup/templates/agents-section.md`, `skills/setup/templates/AGENTS.md`,
 `skills/execute/SKILL.md` §2, the other skills' *Settings*,
-`skills/update/SKILL.md` §4, `skills/update/MIGRATIONS.md` (8, 9, 10, 11, 12).
+`skills/update/SKILL.md` §4, `skills/update/MIGRATIONS.md` (8, 9, 10, 11, 12,
+15).
 
 ## DEC-17: A stamp may name relay's former address (2026-12)
 

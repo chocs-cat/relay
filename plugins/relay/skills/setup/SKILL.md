@@ -114,7 +114,7 @@ here misdirects every later session.
 | Integration branch | Where chunk and planning pull requests squash-merge. | The default branch. |
 | Release branch | The same branch, or a separate one the integration branch reaches through a merge-commit release pull request (not under release-please). | Same as integration. |
 | Gate | Not a value: the command the *Commands* section gives for running every check, read from there. With none, the closest existing command, as an interim. | A pointer to the *Commands* section. |
-| Gate budget | How long the gate may take before a change must make its tests cheaper. | Its current time, rounded up, or 5 minutes. |
+| Gate budget | How long the gate may take before a change must make its tests cheaper. | The one the repo's own rules on checks give, pointed to; else its current time, rounded up, or 5 minutes. |
 | Risky changes | Areas where a `relay:quick` goes to review instead of merging itself, on top of stored data, job handling, work in progress, security, and release machinery. | none beyond the defaults |
 | Authority | The docs that define behavior, in order. | `README.md` and the code's own documentation. |
 | Status, Chunks, Review checklist, Brief checklist, Projects | Where each local process file lives. Always under `.relay/`. | `.relay/status.md`, `.relay/chunks/`, `.relay/review-checklist.md`, `.relay/brief-checklist.md`, `.relay/projects/`. |
@@ -132,6 +132,14 @@ setup, and write the closest existing command into the Gate line as the
 interim. Once *Commands* gives one, the skills use it and ignore the interim.
 If no workflow runs the check command, say that too, and leave wiring it
 into CI to the repo's own tool or process as well.
+
+**When checks run.** Not a setting: which checks a commit, a finished change,
+or a docs change needs is the repo's policy, and it applies to sessions that
+don't use relay too. The skills follow it wherever AGENTS.md states it, and
+the Gate line gives relay's defaults for what it leaves out (DEC-16). Don't
+write a policy for the repo or change the one it has. If it asks for the full
+gate on every commit or push, say that every unit of a chunk will then run
+it.
 
 **CI.** No setting either: whether CI runs on draft pull requests, or on
 pushes to the integration branch, is in `.github/workflows/`, and the skills

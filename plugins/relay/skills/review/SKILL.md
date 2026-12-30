@@ -27,8 +27,15 @@ written by `relay:setup`. If there is none, stop and suggest running
   requests merge.
 - `<gate>` is the command AGENTS.md's *Commands* section gives for running
   every check; the **Gate** setting points there, and names an interim
-  command only while *Commands* gives none. It must pass before every unit
-  commit. **Gate budget** is the time it should stay under.
+  command only while *Commands* gives none. **Gate budget** is the time it
+  should stay under.
+- **When checks run** is the repo's policy: follow what AGENTS.md says, in
+  whichever section, about which checks each kind of change needs.
+  Where it does not say, each unit commit but the last needs the tests related
+  to it and the linters (its last line is `unit checks: green`); the finished
+  change, and a finished rework, need `<gate>` once (the last commit's line is
+  `<gate>: green`); and a change to docs or instructions only needs neither,
+  unless a check reads those files (`checks: none (docs only)`).
 - **Authority** lists the docs that define the product's behavior, in order.
   You cite them by section.
 - **Review extras** lists repo-specific checks every review runs, if any.
@@ -105,16 +112,21 @@ Then:
 
 1. **Verify the ground truth.** Check out the chunk's `chunk/<id>` branch.
    `git log` the reported SHAs; `git diff <integration>...<branch>` for the
-   whole chunk diff; run the gate on the branch; `gh pr checks <NN>` shows the
+   whole chunk diff; `gh pr checks <NN>` shows the
    pull request's CI green on its head commit. When the last push and the
    ready event land together, `gh pr checks` can show only a draft event's
    skipped run on that head; find the ready run in
    `gh run list --branch <branch>` and confirm its `headSha` with
-   `gh run view`. A unit's own evidence is the `<gate>: green` line in its
-   commit message. Check that every unit and rework commit carries it
+   `gh run view`. A commit's own evidence is the last line of its message.
+   Check that every unit and rework commit carries the line the policy in
+   *Settings* asks of it
    (`git log --format='%h %s%n%b' <integration>..<branch>`); a commit without
-   it is a finding. Note how long the gate took: over **Gate budget** is a
-   finding.
+   it is a finding, and so is a finished change or rework with no gate line
+   where the policy asks for one. Do not run the gate again when it has
+   already passed on the code under review: the head commit carries its line,
+   or CI runs it and is green on the head. Run it on the branch otherwise.
+   Take how long it takes from the report, CI, or your own run: over
+   **Gate budget** is a finding.
 2. **Read every non-test source file in the diff, in full.** Skim the tests
    for the report's claims and spot-check two or three by reading the test
    body. Run anything cheap that would falsify a claim (a single target, a

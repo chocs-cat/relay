@@ -22,6 +22,27 @@ and may name what it **Requires**, what it **Supersedes**, and its **Scope**:
 `local` when it changes the git-ignored files under `.relay/`, which the
 stamp cannot vouch for, so they are checked on every update.
 
+## 15: The gate runs once per change, unless the repo says otherwise
+
+- **Since:** relay 0.21.0
+- **Detect:** the `## Relay workflow` section does not carry relay's old
+  sentence, that the gate "passes before every unit commit and push". Its
+  settings either say when the gate runs as `templates/agents-section.md`
+  does, or carry a rule the repository wrote for itself (a reworded **Gate**
+  line, a **Unit checks** line).
+- **Apply:** when checks run is the repository's policy, and relay's defaults
+  fill in only what it leaves out (DEC-16). In the **Gate** line, replace that
+  one sentence with the template's sentences on when the gate runs, and keep
+  the rest of the line, its interim command included, and the **Gate budget**
+  value. Keep any rule the repository wrote for itself, there or in another
+  section, word for word. Tell the maintainer the trade-off: units commit
+  sooner, and a break in unrelated code shows up at the end of a chunk
+  instead of at the unit that caused it. If another section asks for the full
+  check on every commit or push (often *Commands*), that rule still holds, so
+  every unit still runs it: say so, and ask whether they want to change it. A
+  repository that declines this entry keeps the gate on every unit commit,
+  since the skills follow the sentence it kept.
+
 ## 14: The stamp names relay's new repository
 
 - **Since:** relay 0.20.0
